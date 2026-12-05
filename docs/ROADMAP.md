@@ -19,3 +19,11 @@ Each phase starts with repo inspection, affected modules and dependencies, imple
 | 9. Deployment and documentation | Configure Vercel production and preview environments, isolated AlwaysData databases, controlled migrations, backups, retention schedules, monitoring and owner handover. | A non-production Vercel deployment passes TLS, connection-budget and migration smoke checks. A restore drill passes. Owner confirms brand, catalog, contact channels, recovery and privacy settings before public launch. |
 
 Prefer focused tests for publication and stock combinations, same-variant filters, private-data projections, admin authorization, atomic audit writes, media retries and event idempotency. Start with real PostgreSQL for database constraints and browser coverage for workflows crossing module boundaries.
+
+## Phase 2 status
+
+Architecture approval received. The workspace now contains the App Router storefront shell, shared UI primitives and semantic Tailwind tokens, module boundaries, and the server-only Prisma PostgreSQL foundation. The Prisma schema intentionally contains only the generator and datasource until later phases define application models. There is no feature migration to apply yet.
+
+For local setup, install dependencies with npm, copy `.env.example` to `.env`, and set the AlwaysData development `DATABASE_URL`. Run `npm run db:validate` and `npm run db:check`. The latter performs a read-only Prisma query and checks the connection negotiated TLS. Configure a separate shadow database when a development migration needs one and automatic shadow creation is unavailable. Keep production credentials out of local development.
+
+Eight token contrast tests passed. A fallback lint and TypeScript syntax pass used existing local tooling. npm registry DNS failed and the offline cache was incomplete. A clean install, lockfile, Prisma generation and validation, full type checking, a production build, and rendered responsive checks remain pending. The live database check also requires a development connection URL. Phase 3 remains gated on foundation verification and explicit user approval.

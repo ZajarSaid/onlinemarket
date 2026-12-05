@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --background: #faf8f4;
+  --surface: #ffffff;
+  --foreground: #22211f;
+  --muted: #f1ede6;
+  --muted-foreground: #595550;
+  --primary: #254b3b;
+  --primary-foreground: #ffffff;
+  --primary-hover: #193b2d;
+  --border: #ddd8d0;
+  --input: #817a71;
+  --ring: #245b9b;
+  --success: #216044;
+  --warning: #805014;
+  --destructive: #992e35;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --text-display: clamp(2.5rem, 1.7rem + 4vw, 4rem);
+  --text-display--line-height: 1.04;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-background font-sans text-foreground;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .page-container {
+    inline-size: min(100%, 80rem);
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-10 focus:rounded-md focus:bg-card focus:px-4 focus:py-3;
+  }
+}
