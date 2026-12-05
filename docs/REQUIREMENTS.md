@@ -30,7 +30,7 @@ MVP exclusions include customer accounts, carts, checkout, online payments, orde
 | When needed | Decision | Proposed default |
 | --- | --- | --- |
 | Before Phase 2 | Approve the architecture explicitly | Confirm the defaults in this review. The working directory is confirmed. Git metadata is absent in the current workspace. Confirm the intended Git remote only before connecting or pushing to one. |
-| Before Phase 3 | Who can administer and how access is recovered | One pre-provisioned owner, database-backed sessions, password and TOTP MFA. Confirm who can verify owner identity and execute recovery, and where the owner will keep backup codes. |
+| Before Phase 3 | Who can administer and how access is recovered | One operator-provisioned owner, email/password and database-backed sessions. Confirm who can verify the owner and execute password recovery. Defer MFA until after the MVP. |
 | Before Phase 4 | Catalog and price rules | One category per product, optional size, colour required per variant, base price plus optional override, global sold-out display enabled by default. Confirm category cardinality, size and colour conventions, archive policy, and draft-image confidentiality. |
 | Before Phase 5 | Brand assets, copy, language, local formatting | Working visual direction in the design system. Propose English initially and Africa/Dar_es_Salaam for local times. Currency is TZS. Confirm logo, photos, name, storefront language and business contact details. |
 | Before Phase 6 | Comment and inquiry policies | Public display name and body with explicit disclosure, owner public reply on comments, owner follow-up offline for inquiries. Confirm moderation workflow and notification needs. |

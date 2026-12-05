@@ -15,7 +15,7 @@ Logical schema for standard AlwaysData PostgreSQL with Prisma 7.9 and the Postgr
 | AuditLog | id, actorId, action, targetType, targetId, safe metadata, createdAt. Append only via application permissions and retention policy. |
 | MediaCleanup | unique reserved provider public ID, optional provider asset ID, status, attempts, nextAttemptAt, lastErrorCode, timestamps. Failed writes and intentional removals can be retried without reattaching assets. |
 | RateLimitWindow | route scope, short-lived keyed subject hash, windowStart, count, expiresAt. Unique (scope, subject hash, windowStart). |
-| Auth | Owner User and library-managed Session, Account, Verification and TOTP records as required by the selected auth version. Use the library's schema and migrations. Application authorization checks the owner identity and active status. |
+| Auth | Owner User and library-managed Session, Account and Verification records. Retain the earlier TOTP schema for migration compatibility. MVP authorization checks the owner slot and accepts sessions created by the current password sign-in flow. |
 
 ## Catalog rules
 

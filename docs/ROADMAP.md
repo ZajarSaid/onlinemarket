@@ -10,7 +10,7 @@ Each phase starts with repo inspection, affected modules and dependencies, imple
 | --- | --- | --- |
 | 1. Planning | Document the product, architecture, database, risks, design and unresolved decisions. | All six documents exist and agree on scope. Proposed dependencies have design-time evidence and explicit verification gates. |
 | 2. Foundation and design system | Initialize App Router, TypeScript, npm lockfile, lint, Tailwind and selected shadcn primitives. Configure server-only env validation and Prisma 7.9. Establish tokens and base layouts. | Clean install without peer overrides, Prisma generation and validation, successful migration and query against the AlwaysData development database, including a dedicated shadow database if required, lint/type/build pass, token and base controls verified on narrow and wide screens. |
-| 3. Owner authentication | Integrate stable auth adapter, owner provisioning, password and MFA, sign-out and recovery. Add protected shell. | Guests cannot read admin data or call protected mutations. Owner completes enrollment, sign-in, backup-code recovery, operator recovery and revocation in an isolated test environment. Exercise auth rate limits. |
+| 3. Owner authentication | Integrate the auth adapter, operator provisioning, email/password sign-in, sign-out, owner authorization and operator recovery. Defer MFA until after the MVP. | Guests cannot read admin data or call protected mutations. Verify owner sign-in, sign-out and session revocation. |
 | 4. Catalog management | Build categories, product lifecycle, lightweight variants, image pipeline, business settings and audit entries. | Owner edits and publishes a sample catalog. Concurrency, price/stock constraints, signed image cleanup and admin audit events pass integration checks. |
 | 5. Public storefront | Build home, catalog, filters, category pages, product pages and discovery metadata. | Guest browsing works with sharable filters, deliberate empty states and responsive gallery. Direct links, sitemap and social metadata honor visibility. |
 | 6. Communication and moderation | Add contextual WhatsApp, call and share flows. Implement guest submissions, transactional submission analytics, moderation, owner replies and private inquiry management. Publish privacy notice before collecting public data. | Guest submissions are throttled and pending by default for comments. Public HTML, payloads, caches and logs expose no customer numbers. Moderation and reply visibility pass end-to-end tests. |
@@ -27,3 +27,22 @@ Architecture approval received. The workspace now contains the App Router storef
 For local setup, install dependencies with npm, copy `.env.example` to `.env`, and set the AlwaysData development `DATABASE_URL`. Run `npm run db:validate` and `npm run db:check`. The latter performs a read-only Prisma query and checks the connection negotiated TLS. Configure a separate shadow database when a development migration needs one and automatic shadow creation is unavailable. Keep production credentials out of local development.
 
 Eight token contrast tests passed. A fallback lint and TypeScript syntax pass used existing local tooling. npm registry DNS failed and the offline cache was incomplete. A clean install, lockfile, Prisma generation and validation, full type checking, a production build, and rendered responsive checks remain pending. The live database check also requires a development connection URL. Phase 3 remains gated on foundation verification and explicit user approval.
+
+## Phase 3 owner operations
+
+The MVP uses one operator-provisioned owner, email and password, and database-backed sessions. The server checks the current owner record and a session created by an eligible password sign-in before allowing access to `/admin` or protected operations. The public auth route allows sign-in and sign-out. MFA and enrollment are deferred until after the MVP.
+
+### Set up development
+
+1. Set `DATABASE_URL` to the isolated AlwaysData development database and verify it with `npm run db:check`.
+2. Set `BETTER_AUTH_URL` to the exact browser origin, normally `http://localhost:3000`. Generate `BETTER_AUTH_SECRET` with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"` and keep it stable. Production requires its own HTTPS origin, credentials and auth secret.
+3. Apply the checked-in migrations with `npx prisma migrate deploy` against development. If there is no owner, run `npm run auth:owner -- provision` from a private terminal. The operator supplies their name, the owner email and the display name. The command shows the generated password once.
+4. Run `npm run dev` and open `/admin/login`. Use the owner email and password. Existing owners keep their credentials and sign in again after the migration. Only sessions created by the new password sign-in flow qualify for access. Existing MFA records are retained for the MVP transition, with MFA endpoints inactive.
+
+### Recover the owner password
+
+A designated operator verifies the owner out of band and pauses application traffic to drain in-flight auth requests. Run `npm run auth:owner -- recover` in a private terminal. The command issues a new password, revokes sessions, clears prior authentication challenges and records the operator in the same transaction. Resume traffic and sign in with the new password.
+
+### Verification checklist
+
+Confirm anonymous access redirects to sign-in, incorrect credentials fail, the owner can sign in, public signup is unavailable, and sign-out revokes access. Test against the AlwaysData development database before deployment.

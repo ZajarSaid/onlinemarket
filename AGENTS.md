@@ -1,6 +1,6 @@
 # OnlineMarketApp
 
-Build a single-vendor fashion catalog. Guests browse and contact the seller, and the owner manages products and inquiries. The user approved Phase 2 foundation work. Finish its verification and wait for explicit approval before Phase 3 or feature work.
+Build a single-vendor fashion catalog. Guests browse and contact the seller, and the owner manages products and inquiries. The user approved Phase 3 owner authentication. Complete its verification before proceeding to catalog or storefront feature work.
 
 Use a TypeScript Next.js App Router modular monolith, standard AlwaysData PostgreSQL, Prisma ORM 7.9 with `@prisma/adapter-pg`, Cloudinary and TZS. Host the app on Vercel. Use `DATABASE_URL` with separate AlwaysData databases and credentials for development and production. The project path is `D:\Projects\OnlineMarket`.
 
