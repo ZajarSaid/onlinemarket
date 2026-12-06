@@ -42,3 +42,7 @@ Read the relevant global instructions under C:/Users/hp/.agents/skills. No proje
 | better-writing | `C:\Users\hp\.agents\skills\better-writing\SKILL.md` | Use consistent vocabulary, plain labels and actionable errors or empty states. |
 
 Also discovered build-design, explain-interface, interface-review, break, state-machine and variant. Their workflows apply when there is a reference design, effect, interface change or component to inspect. No UI was rendered in Phase 1. Review the applicable supporting references when implementing or auditing each surface.
+
+## Storefront navigation and footer
+
+The header marks the current catalog section and animates the underline and press state over 120 to 150 ms. Hover effects apply to hover-capable pointers, and the active and focus cues remain visible with reduced motion. The forest footer uses the store name and description, catalog links, an optional public call link, privacy, and a back-to-top anchor.
