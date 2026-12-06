@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { isAvailable, matchesOptions, priceRange, variantIsAvailable } from "../src/modules/catalog/rules.ts";
+import { browseParams, publicProductWhere } from "../src/modules/catalog/public.ts";
+import { productFields, variantFields } from "../src/modules/catalog/validation.ts";
+import { getOwnerSession } from "../src/server/auth/owner.ts";
+import { POST as upload } from "../src/app/api/admin/product-images/route.ts";
+
+const options = [
+  { colourKey: "green", sizeKey: "s", availability: "AVAILABLE", priceOverride: 2000 },
+  { colourKey: "blue", sizeKey: "m", availability: "SOLD_OUT", priceOverride: 1000 },
+  { colourKey: "green", sizeKey: "l", availability: "AVAILABLE", priceOverride: null },
+];
+const item = { basePrice: 3000, availability: "AVAILABLE", variants: options };
+
+test("product stock overrides variant stock and defaults to its own status without variants", () => {
+  assert.equal(isAvailable(item), true);
+  assert.equal(isAvailable({ ...item, variants: [] }), true);
+  assert.equal(isAvailable({ ...item, variants: [options[1]] }), false);
+  const soldOut = { ...item, availability: "SOLD_OUT" };
+  assert.equal(isAvailable(soldOut), false);
+  assert.equal(variantIsAvailable(soldOut, options[0]), false);
+});
+
+test("listing price prefers available options and falls back to all options for sold-out products", () => {
+  assert.deepEqual(priceRange(item), { min: 2000, max: 3000 });
+  assert.deepEqual(priceRange({ ...item, availability: "SOLD_OUT" }), { min: 1000, max: 3000 });
+  assert.deepEqual(priceRange({ ...item, variants: [] }), { min: 3000, max: 3000 });
+});
+
+test("colour, size and available stock match the same variant", () => {
+  assert.equal(matchesOptions(item, "green", "m", ""), false);
+  assert.equal(matchesOptions(item, "blue", "m", "available"), false);
+  assert.equal(matchesOptions(item, "green", "s", "available"), true);
+  assert.equal(matchesOptions(item, "blue", "m", ""), true);
+  assert.equal(matchesOptions({ ...item, availability: "SOLD_OUT" }, "blue", "m", "sold-out"), true);
+});
+
+test("public queries require a published product and a visible category", () => {
+  assert.deepEqual(publicProductWhere(true), { publicationState: "PUBLISHED", category: { isVisible: true } });
+  assert.deepEqual(publicProductWhere(false), {
+    publicationState: "PUBLISHED",
+    category: { isVisible: true },
+    availability: "AVAILABLE",
+    OR: [{ variants: { none: {} } }, { variants: { some: { availability: "AVAILABLE" } } }],
+  });
+});
+
+test("catalog inputs reject invalid prices, slugs and non-raster swatch values", () => {
+  const valid = {
+    name: "Canvas bag", slug: "canvas-bag", categoryId: "d2123a37-1a0a-4a20-84a4-dc802adf1501",
+    description: "Canvas bag", availability: "AVAILABLE", basePrice: "25000.50",
+  };
+  assert.equal(productFields.safeParse(valid).success, true);
+  for (const basePrice of ["0", "-1", "20.301", "1e6", "10000000000"]) {
+    assert.equal(productFields.safeParse({ ...valid, basePrice }).success, false);
+  }
+  assert.equal(productFields.safeParse({ ...valid, slug: "../private" }).success, false);
+  assert.equal(variantFields.safeParse({ colourLabel: "Blue", sizeLabel: "", colourHex: "url(a)", priceOverride: "", availability: "AVAILABLE" }).success, false);
+});
+
+test("catalog query input is bounded and unsupported values are ignored", () => {
+  assert.deepEqual(browseParams({ q: ["a", "b"], category: " bags ", colour: " GREEN ", min: "-1", max: "101.50", page: "0", stock: "all", sort: "price-low" }), {
+    q: "", category: "bags", colour: "green", size: "", min: "", max: "101.50", stock: "", sort: "price-low", page: 1,
+  });
+});
+
+test("guests cannot start Cloudinary uploads", async () => {
+  assert.equal(await getOwnerSession(new Headers()), null);
+  const origin = "http://localhost:3000";
+  process.env.BETTER_AUTH_URL = origin;
+  const path = origin + "/api/admin/product-images";
+  assert.equal((await upload(new Request(path, { method: "POST", headers: { origin: "https://invalid.example" } }))).status, 403);
+  assert.equal((await upload(new Request(path, { method: "POST", headers: { origin } }))).status, 401);
+});

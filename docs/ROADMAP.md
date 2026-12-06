@@ -13,8 +13,8 @@ Each phase starts with repo inspection, affected modules and dependencies, imple
 | 3. Owner authentication | Integrate the auth adapter, operator provisioning, email/password sign-in, sign-out, owner authorization and operator recovery. Defer MFA until after the MVP. | Guests cannot read admin data or call protected mutations. Verify owner sign-in, sign-out and session revocation. |
 | 4. Catalog management | Build categories, product lifecycle, lightweight variants, image pipeline, business settings and audit entries. | Owner edits and publishes a sample catalog. Concurrency, price/stock constraints, signed image cleanup and admin audit events pass integration checks. |
 | 5. Public storefront | Build home, catalog, filters, category pages, product pages and discovery metadata. | Guest browsing works with sharable filters, deliberate empty states and responsive gallery. Direct links, sitemap and social metadata honor visibility. |
-| 6. Communication and moderation | Add contextual WhatsApp, call and share flows. Implement guest submissions, transactional submission analytics, moderation, owner replies and private inquiry management. Publish privacy notice before collecting public data. | Guest submissions are throttled and pending by default for comments. Public HTML, payloads, caches and logs expose no customer numbers. Moderation and reply visibility pass end-to-end tests. |
-| 7. Analytics | Add validated browser event ingestion and scheduled event expiry. Verify transactional submission events from Phase 6. Build date filters, trend views and rankings with Recharts and table equivalents. | Fixtures produce expected counts, retry duplicates are excluded, category and product attribution are correct, and metrics are labeled as interactions. |
+| 6. Communication and moderation | Add call and share controls. Defer WhatsApp. Implement guest submissions, transactional submission analytics, moderation, owner replies and private inquiry management. Publish privacy notice before collecting public data. | Guest submissions are throttled and pending by default for comments. Public HTML, payloads, caches and logs expose no customer numbers. Moderation and reply visibility pass end-to-end tests. |
+| 7. Analytics | Add validated browser event ingestion and scheduled event expiry. Verify transactional submission events from Phase 6. Build date filters, a daily activity view and product rankings with accessible counts. | Fixtures produce expected counts, retry duplicates are excluded, category and product attribution are correct, and metrics are labeled as interactions. |
 | 8. Security, testing and performance | Audit authorization, cookies, database roles, rate limits, uploads, retention and cache boundaries. Exercise accessibility and optimize query/image performance. | Critical public and admin flows pass integration and browser tests. Verify keyboard, screen reader, small-screen and zoom use. Record representative query and page performance. |
 | 9. Deployment and documentation | Configure Vercel production and preview environments, isolated AlwaysData databases, controlled migrations, backups, retention schedules, monitoring and owner handover. | A non-production Vercel deployment passes TLS, connection-budget and migration smoke checks. A restore drill passes. Owner confirms brand, catalog, contact channels, recovery and privacy settings before public launch. |
 
@@ -46,3 +46,11 @@ A designated operator verifies the owner out of band and pauses application traf
 ### Verification checklist
 
 Confirm anonymous access redirects to sign-in, incorrect credentials fail, the owner can sign in, public signup is unavailable, and sign-out revokes access. Test against the AlwaysData development database before deployment.
+
+## Phase 4 and Phase 5 implementation
+
+Owner catalog management and the guest storefront are implemented. See [catalog delivery](catalog-delivery.md) for development setup, the hosting configuration and verification steps. Apply the catalog migration to the development database before using these routes. See [Cloudinary product photos](cloudinary.md) for the current upload flow.
+
+## Phases 6 through 8 implementation
+
+Local media, guest submissions, moderation and aggregate analytics are implemented under the approved MVP scope. See [engagement delivery](engagement-delivery.md) for setup, retention, deployment limits and smoke checks. WhatsApp remains deferred. Cloudinary uploads were subsequently integrated. See [Cloudinary product photos](cloudinary.md).

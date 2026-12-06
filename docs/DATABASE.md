@@ -7,7 +7,7 @@ Logical schema for standard AlwaysData PostgreSQL with Prisma 7.9 and the Postgr
 | Category | id, unique normalized slug, name, optional description, isVisible, sortOrder, timestamps. One category has many products. |
 | Product | id, categoryId, unique normalized slug, name, description, publicationState (DRAFT, PUBLISHED, HIDDEN, ARCHIVED), availability (AVAILABLE, SOLD_OUT), basePrice Decimal(12,2), publishedAt, archivedAt, timestamps. |
 | ProductVariant | id, productId, colourLabel, colourKey, optional colourHex, optional sizeLabel, required sizeKey (empty when absent), optional priceOverride Decimal(12,2), availability, timestamps. Unique (productId, colourKey, sizeKey). |
-| ProductImage | id, productId, unique provider asset ID and unique public ID, version, format, width, height, alt text, sortOrder, createdAt. First ordered image is the cover. |
+| ProductImage | id, productId, unique provider asset ID and unique public ID, optional stored HTTPS delivery URL, version, format, width, height, alt text, sortOrder, createdAt. First ordered image is the cover. |
 | BusinessSettings | Fixed singleton key, name, description, public call and WhatsApp numbers in E.164, currency fixed to TZS, timeZone, showSoldOut, updatedAt. |
 | CustomerSubmission | id, productId, kind (COMMENT, INQUIRY), unique submission key, private name and normalized phone, message, optional public display name, state (PENDING, APPROVED, HIDDEN for comments, NEW, RESOLVED for inquiries), moderatedBy or handledBy (optional owner FK), reviewedAt, timestamps. |
 | CommentReply | id, unique submissionId, ownerId, message, timestamps. One editable owner reply per comment. Validate parent kind in the service and enforce state eligibility on public reads. |

@@ -23,7 +23,7 @@ MVP exclusions include customer accounts, carts, checkout, online payments, orde
 | Architecture / framework | Modular monolith, Next.js App Router and TypeScript |
 | Database / ORM | AlwaysData PostgreSQL, Prisma ORM 7.9 with `@prisma/adapter-pg` |
 | Development / production | Local Next.js development with a dedicated AlwaysData database / Vercel Node.js with a separate AlwaysData production database. Use environment-scoped `DATABASE_URL` values. |
-| Images / currency | Cloudinary / TZS |
+| Images / currency | Cloudinary for new product photos, with existing local photos retained / TZS |
 
 ## Decisions by phase
 

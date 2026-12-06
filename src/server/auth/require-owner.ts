@@ -7,5 +7,5 @@ export async function requireOwner() {
   const owner = await getOwnerSession(await headers());
   if (!owner) redirect("/admin/login");
 
-  return { name: owner.name };
+  return owner;
 }

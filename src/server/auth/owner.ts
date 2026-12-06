@@ -10,6 +10,6 @@ export async function getOwnerSession(requestHeaders: Headers) {
 
   return getDatabase().user.findUnique({
     where: { id: session.user.id, ownerSlot: OWNER_SLOT },
-    select: { name: true },
+    select: { id: true, name: true },
   });
 }
