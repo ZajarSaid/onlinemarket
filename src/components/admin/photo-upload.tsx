@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { TextField } from "./fields";
 
-type PhotoUploadProps = { productId: string } & ({ nextOrder: number; imageId?: never } | { imageId: string; nextOrder?: never });
+type PhotoUploadProps = { productId: string; imageId?: string };
 
-export function PhotoUpload({ productId, nextOrder, imageId }: PhotoUploadProps) {
+export function PhotoUpload({ productId, imageId }: PhotoUploadProps) {
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<{ text: string; success: boolean }>();
   const router = useRouter();
@@ -35,11 +35,10 @@ export function PhotoUpload({ productId, nextOrder, imageId }: PhotoUploadProps)
 
   return <form onSubmit={submit} className="space-y-4">
     <input type="hidden" name="productId" value={productId} />
-    {imageId ? <input type="hidden" name="imageId" value={imageId} /> :
-      <input type="hidden" name="sortOrder" value={nextOrder} />}
+    {imageId && <input type="hidden" name="imageId" value={imageId} />}
     <TextField label={(imageId ? "Replacement photo" : "Photo") + " (JPG, PNG or WebP, up to 3 MB)"} name="photo" type="file" accept="image/jpeg,image/png,image/webp" required />
-    {!imageId && <TextField label="Image description (alternative text)" name="alt" maxLength={200} required />}
-    <Button type="submit" disabled={pending}>{pending ? "Uploading…" : "Upload photo"}</Button>
+    {!imageId && <TextField label="Image description" name="alt" maxLength={200} required />}
+    <Button type="submit" disabled={pending}>{pending ? "Uploading…" : imageId ? "Replace photo" : "Add photo"}</Button>
     {result && <p className={"text-sm " + (result.success ? "text-success" : "text-destructive")} role={result.success ? "status" : "alert"}>{result.text}</p>}
   </form>;
 }

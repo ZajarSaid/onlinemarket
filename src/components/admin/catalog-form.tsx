@@ -8,7 +8,7 @@ type Result = { error?: string; success?: string };
 export function CatalogForm({ action, button = "Save changes", children, className = "space-y-4" }: {
   action: (state: Result, form: FormData) => Promise<Result>;
   button?: string;
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
 }) {
   const [result, dispatch, pending] = useActionState(action, {});

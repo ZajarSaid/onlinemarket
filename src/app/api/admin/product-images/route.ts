@@ -102,11 +102,17 @@ export async function POST(request: Request) {
         await tx.mediaCleanup.create({ data: { publicId: previous.publicId, nextAttemptAt: new Date() } });
         await audit(tx, owner.id, "image.replaced", "image", replacementId, { productId: id });
       } else {
-        if (await tx.productImage.count({ where: { productId: id } }) >= 8) {
+        const photos = await tx.productImage.aggregate({
+          where: { productId: id },
+          _count: true,
+          _max: { sortOrder: true },
+        });
+        if (photos._count >= 8) {
           throw new CatalogError("A product can have up to eight images.");
         }
         if (!fields.success) throw new CatalogError("Enter alternative text for the new photo.");
-        const image = await tx.productImage.create({ data: { ...uploaded, ...fields.data, productId: id } });
+        const sortOrder = (photos._max.sortOrder ?? -1) + 1;
+        const image = await tx.productImage.create({ data: { ...uploaded, ...fields.data, productId: id, sortOrder } });
         await audit(tx, owner.id, "image.added", "image", image.id, { productId: id });
       }
     });

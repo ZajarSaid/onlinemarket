@@ -12,6 +12,8 @@ Acceptance checks include hostile public route reads, concurrent changes to publ
 
 ## Development setup and smoke test
 
+The owner uses Set as cover in the product photo editor. The catalog action moves the selected photo to the front under the existing product lock. Other photos keep their relative order, and uploads append under the same lock. To verify, add three photos, choose the third as cover, and check the storefront card and gallery.
+
 1. Apply the checked-in migrations to the AlwaysData development database from a terminal that can reach it with `npx prisma migrate deploy`. The catalog migration adds Bags, Shorts and Trousers.
 2. Use licensed raster photos under 3 MB. New photos are decoded, converted to WebP and uploaded to Cloudinary. See [Cloudinary product photos](cloudinary.md) for configuration, migration and cleanup.
 3. Sign in, edit a category, create a draft in Products, set its TZS price, add an image with alternative text, and publish. Add optional colour and size combinations. Use Store settings for the public phone/WhatsApp numbers and sold-out visibility. Business contacts are optional.

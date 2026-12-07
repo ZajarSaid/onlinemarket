@@ -35,7 +35,6 @@ export const variantFields = z.object({
 
 export const imageFields = z.object({
   alt: z.string().trim().min(1).max(200),
-  sortOrder,
 });
 
 const phone = z.string().trim().regex(/^(?:\+[1-9]\d{7,14})?$/, "Use an international phone number such as +255712345678.");

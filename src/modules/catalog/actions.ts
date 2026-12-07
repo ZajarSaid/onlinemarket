@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireOwner } from "@/server/auth/require-owner";
 import { getDatabase } from "@/server/db/client";
-import { audit, CatalogError, lockProduct, SETTINGS_ID } from "./store";
+import { audit, CatalogError, imageOrder, lockProduct, SETTINGS_ID } from "./store";
 import { categoryFields, filterKey, identifier, productFields, publication, settingsFields, variantFields, imageFields } from "./validation";
 
 type Result = { error?: string; success?: string };
@@ -138,6 +138,31 @@ export async function saveImage(productId: string, id: string, _state: Result, f
       await lockProduct(tx, identifier.parse(productId));
       await tx.productImage.update({ where: { id: identifier.parse(id), productId }, data });
       await audit(tx, actor, "image.updated", "image", id, { productId });
+    });
+  });
+}
+
+export async function setCoverPhoto(productId: string, id: string) {
+  return change(async (actor) => {
+    const productKey = identifier.parse(productId);
+    const photoId = identifier.parse(id);
+    await getDatabase().$transaction(async (tx) => {
+      await lockProduct(tx, productKey);
+      const photos = await tx.productImage.findMany({
+        where: { productId: productKey },
+        orderBy: imageOrder,
+        select: { id: true, sortOrder: true },
+      });
+      const cover = photos.find((photo) => photo.id === photoId);
+      if (!cover) throw new CatalogError("This photo is no longer attached to the product.");
+      if (photos[0] === cover) return;
+      const ordered = [cover, ...photos.filter((photo) => photo.id !== photoId)];
+      for (const [sortOrder, photo] of ordered.entries()) {
+        if (photo.sortOrder !== sortOrder) {
+          await tx.productImage.update({ where: { id: photo.id }, data: { sortOrder } });
+        }
+      }
+      await audit(tx, actor, "image.cover_changed", "image", photoId, { productId: productKey });
     });
   });
 }

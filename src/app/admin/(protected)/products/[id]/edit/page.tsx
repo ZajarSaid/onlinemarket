@@ -6,7 +6,7 @@ import { ProductEditor, VariantEditor } from "@/components/admin/catalog-editors
 import { CatalogForm } from "@/components/admin/catalog-form";
 import { CheckField, SelectField, TextField } from "@/components/admin/fields";
 import { PhotoUpload } from "@/components/admin/photo-upload";
-import { savePublication, saveImage, removeImage } from "@/modules/catalog/actions";
+import { savePublication, saveImage, removeImage, setCoverPhoto } from "@/modules/catalog/actions";
 import { identifier } from "@/modules/catalog/validation";
 import { imageOrder } from "@/modules/catalog/store";
 import { photoUrl } from "@/server/images/cloudinary";
@@ -51,9 +51,9 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {src && <img src={src} alt={image.alt} width={180} height={225} className="aspect-[4/5] w-36 rounded-lg bg-muted object-cover" />}
             <p className="text-sm font-semibold">{index === 0 ? "Cover photo" : "Product photo"}</p>
-            <CatalogForm action={saveImage.bind(null, product.id, image.id)} button="Save photo details">
-              <TextField label="Alternative text" name="alt" required maxLength={200} defaultValue={image.alt} />
-              <TextField label="Sort order" name="sortOrder" type="number" min={0} max={9999} required defaultValue={image.sortOrder} />
+            {index !== 0 && <CatalogForm action={setCoverPhoto.bind(null, product.id, image.id)} button="Set as cover" />}
+            <CatalogForm action={saveImage.bind(null, product.id, image.id)} button="Save image description">
+              <TextField label="Image description" name="alt" required maxLength={200} defaultValue={image.alt} />
             </CatalogForm>
             <details className="space-y-3">
               <summary className="cursor-pointer text-sm font-medium">Replace photo</summary>
@@ -65,7 +65,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           </div>;
         })}
       </div>
-      {product.images.length < 8 && <div className="max-w-xl"><PhotoUpload productId={product.id} nextOrder={Math.min(9999, (product.images.at(-1)?.sortOrder ?? -1) + 1)} /></div>}
+      {product.images.length < 8 && <div className="max-w-xl"><PhotoUpload productId={product.id} /></div>}
     </section>
     <section className="mt-10 space-y-5 border-t border-border pt-6">
       <h2 className="text-xl font-semibold">Variants</h2>
