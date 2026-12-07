@@ -45,4 +45,4 @@ Also discovered build-design, explain-interface, interface-review, break, state-
 
 ## Storefront navigation and footer
 
-The header marks the current catalog section and animates the underline and press state over 120 to 150 ms. Hover effects apply to hover-capable pointers, and the active and focus cues remain visible with reduced motion. The forest footer uses the store name and description, catalog links, an optional public call link, privacy, and a back-to-top anchor.
+The header marks the current catalog section and animates the underline and press state over 120 to 150 ms. Hover effects apply to hover-capable pointers, and the active and focus cues remain visible with reduced motion. The forest footer uses the store name and description, catalog links, privacy, and a back-to-top anchor. Its Contact section shows the call and WhatsApp links configured in Store settings and disappears when both numbers are blank.

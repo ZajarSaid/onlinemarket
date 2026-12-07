@@ -10,12 +10,13 @@ export const storeDefaults = {
   description: "",
   showSoldOut: true,
   phone: "",
+  whatsapp: "",
 };
 
 export async function getSettings() {
   return await getDatabase().businessSettings.findUnique({
     where: { id: SETTINGS_ID },
-    select: { name: true, description: true, showSoldOut: true, phone: true },
+    select: { name: true, description: true, showSoldOut: true, phone: true, whatsapp: true },
   }) ?? storeDefaults;
 }
 

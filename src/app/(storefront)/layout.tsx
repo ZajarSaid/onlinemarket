@@ -10,6 +10,6 @@ export default async function StorefrontLayout({ children }: { children: ReactNo
   return <>
     <SiteHeader storeName={settings.name} />
     <main id="main-content" tabIndex={-1}>{children}</main>
-    <SiteFooter name={settings.name} description={settings.description} phone={settings.phone} />
+    <SiteFooter name={settings.name} description={settings.description} phone={settings.phone} whatsapp={settings.whatsapp} />
   </>;
 }

@@ -4,15 +4,17 @@ type SiteFooterProps = {
   name: string;
   description: string;
   phone: string;
+  whatsapp: string;
 };
 
 const footerLink = "inline-flex min-h-11 w-fit items-center rounded-md text-sm text-primary-foreground/85 underline-offset-4 hover:text-primary-foreground hover:underline";
 
-export function SiteFooter({ name, description, phone }: SiteFooterProps) {
+export function SiteFooter({ name, description, phone, whatsapp }: SiteFooterProps) {
+  const hasContact = Boolean(phone || whatsapp);
   return (
     <footer className="storefront-footer mt-16 bg-primary-hover text-primary-foreground">
       <div className="page-container">
-        <div className={`grid gap-8 py-10 sm:gap-10 sm:py-14 ${phone ? "sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]" : "sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"}`}>
+        <div className={`grid gap-8 py-10 sm:gap-10 sm:py-14 ${hasContact ? "sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]" : "sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"}`}>
           <div className="min-w-0">
             <Link href="/" className="inline-flex min-h-11 items-center rounded-md font-display text-[clamp(2.5rem,2rem_+_2vw,4rem)] leading-none [overflow-wrap:anywhere]">
               {name}
@@ -26,12 +28,13 @@ export function SiteFooter({ name, description, phone }: SiteFooterProps) {
               <li><Link href="/categories" className={footerLink}>Categories</Link></li>
             </ul>
           </nav>
-          {phone && (
+          {hasContact && (
             <div>
               <h2 className="text-sm font-semibold">Contact</h2>
-              <a href={`tel:${phone}`} className={`${footerLink} mt-2 gap-2`}>
-                Call the store <span aria-hidden="true">↗</span>
-              </a>
+              <ul className="mt-2">
+                {phone && <li><a href={`tel:${phone}`} className={footerLink}>Call {phone}</a></li>}
+                {whatsapp && <li><a href={`https://wa.me/${whatsapp.slice(1)}`} className={footerLink}>Chat on WhatsApp</a></li>}
+              </ul>
             </div>
           )}
         </div>
