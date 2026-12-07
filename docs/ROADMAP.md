@@ -43,6 +43,8 @@ The MVP uses one operator-provisioned owner, email and password, and database-ba
 
 A designated operator verifies the owner out of band and pauses application traffic to drain in-flight auth requests. Run `npm run auth:owner -- recover` in a private terminal. The command issues a new password, revokes sessions, clears prior authentication challenges and records the operator in the same transaction. Resume traffic and sign in with the new password.
 
+Add `--custom-password` after `provision` or `recover` to enter and confirm a password of 8–128 characters through hidden terminal prompts. Provisioning requires an empty owner slot. Recovery requires the currently registered owner email.
+
 ### Verification checklist
 
 Confirm anonymous access redirects to sign-in, incorrect credentials fail, the owner can sign in, public signup is unavailable, and sign-out revokes access. Test against the AlwaysData development database before deployment.

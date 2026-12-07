@@ -61,7 +61,7 @@ test("catalog inputs reject invalid prices, slugs and non-raster swatch values",
 
 test("catalog query input is bounded and unsupported values are ignored", () => {
   assert.deepEqual(browseParams({ q: ["a", "b"], category: " bags ", colour: " GREEN ", min: "-1", max: "101.50", page: "0", stock: "all", sort: "price-low" }), {
-    q: "", category: "bags", colour: "green", size: "", min: "", max: "101.50", stock: "", sort: "price-low", page: 1,
+    q: "", colour: "green", size: "", sort: "price-low", page: 1,
   });
 });
 

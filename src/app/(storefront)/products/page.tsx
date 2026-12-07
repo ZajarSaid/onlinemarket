@@ -8,6 +8,6 @@ export function generateMetadata() {
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<QueryParams> }) {
   return <div className="page-container py-9">
     <h1 className="font-display text-display">Products</h1>
-    <CatalogBrowse params={browseParams(await searchParams)} path="/products" />
+    <CatalogBrowse params={browseParams(await searchParams)} path="/products" showLatestArrivals />
   </div>;
 }

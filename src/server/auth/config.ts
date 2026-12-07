@@ -23,7 +23,7 @@ export function createOwnerAuth(database: BetterAuthOptions["database"]) {
     baseURL,
     secret,
     database,
-    emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 12, maxPasswordLength: 128 },
+    emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 8, maxPasswordLength: 128 },
     advanced: { useSecureCookies: url.protocol === "https:" },
     rateLimit: { enabled: true, storage: "database", window: 60, max: 30 },
     session: {

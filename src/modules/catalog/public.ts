@@ -67,23 +67,13 @@ function stringParam(raw: QueryParams, key: string, limit: number) {
   return typeof value === "string" ? value.trim().slice(0, limit) : "";
 }
 
-function priceParam(raw: QueryParams, key: string) {
-  const value = stringParam(raw, key, 13);
-  return /^\d{1,10}(?:\.\d{1,2})?$/.test(value) ? value : "";
-}
-
 export function browseParams(raw: QueryParams) {
-  const stock = stringParam(raw, "stock", 12);
   const sort = stringParam(raw, "sort", 12);
   const page = Number(stringParam(raw, "page", 8));
   return {
     q: stringParam(raw, "q", 100),
-    category: stringParam(raw, "category", 80),
     colour: filterKey(stringParam(raw, "colour", 50)),
     size: filterKey(stringParam(raw, "size", 30)),
-    min: priceParam(raw, "min"),
-    max: priceParam(raw, "max"),
-    stock: stock === "available" || stock === "sold-out" ? stock : "",
     sort: sort === "price-low" || sort === "price-high" ? sort : "",
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
   };
@@ -93,13 +83,12 @@ export type BrowseParams = ReturnType<typeof browseParams>;
 
 export async function browseCatalog(params: BrowseParams, categorySlug?: string) {
   const settings = await publicSettings();
-  const selectedCategory = categorySlug || params.category;
   const escaped = params.q.replace(/[\\%_]/g, "\\$&");
   const rows = await getDatabase().product.findMany({
     where: {
       AND: [
         publicProductWhere(settings.showSoldOut),
-        ...(selectedCategory ? [{ category: { slug: selectedCategory } }] : []),
+        ...(categorySlug ? [{ category: { slug: categorySlug } }] : []),
         ...(escaped ? [{ OR: [
           { name: { contains: escaped, mode: "insensitive" as const } },
           { description: { contains: escaped, mode: "insensitive" as const } },
@@ -119,11 +108,7 @@ export async function browseCatalog(params: BrowseParams, categorySlug?: string)
     }
   }
 
-  const matching = products.filter((product) => {
-    if (!matchesOptions(product, params.colour, params.size, params.stock)) return false;
-    const price = priceRange(product).min;
-    return (!params.min || price >= Number(params.min)) && (!params.max || price <= Number(params.max));
-  });
+  const matching = products.filter((product) => matchesOptions(product, params.colour, params.size, ""));
   if (params.sort) {
     const direction = params.sort === "price-low" ? 1 : -1;
     matching.sort((a, b) => direction * (priceRange(a).min - priceRange(b).min));
@@ -133,13 +118,13 @@ export async function browseCatalog(params: BrowseParams, categorySlug?: string)
   return { products: matching.slice((page - 1) * pageSize, page * pageSize), total: matching.length, pages, page, colours, sizes };
 }
 
-export async function listPublicCategories() {
+export const listPublicCategories = cache(async () => {
   return getDatabase().category.findMany({
     where: { isVisible: true },
     select: { name: true, slug: true, description: true },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }, { id: "asc" }],
   });
-}
+});
 
 export const findPublicCategory = cache(async (slug: string) =>
   getDatabase().category.findFirst({
@@ -156,17 +141,6 @@ export const findPublicProduct = cache(async (slug: string) => {
   });
   return row && projectProduct(row);
 });
-
-export async function newestProducts() {
-  const settings = await publicSettings();
-  const rows = await getDatabase().product.findMany({
-    where: publicProductWhere(settings.showSoldOut),
-    orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
-    select: { ...publicSelection, images: { orderBy: imageOrder, select: mediaSelect, take: 1 } },
-    take: 8,
-  });
-  return rows.map(projectProduct);
-}
 
 export async function productSitemapEntries() {
   const settings = await publicSettings();
