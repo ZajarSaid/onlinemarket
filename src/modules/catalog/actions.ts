@@ -68,6 +68,42 @@ export async function saveProduct(id: string | null, _state: Result, form: FormD
   });
 }
 
+export async function deleteProduct(id: string, _state: Result, form: FormData) {
+  return change(async (actor) => {
+    const productId = identifier.parse(id);
+    if (form.get("confirm") !== "on") throw new CatalogError("Confirm permanent deletion first.");
+    const photos = await getDatabase().$transaction(async (tx) => {
+      await lockProduct(tx, productId);
+      const product = await tx.product.findUniqueOrThrow({
+        where: { id: productId },
+        select: {
+          _count: { select: { submissions: true, interactionEvents: true } },
+          images: { select: { publicId: true } },
+        },
+      });
+      if (product._count.submissions || product._count.interactionEvents) {
+        throw new CatalogError("This product has saved inquiries, comments or analytics. Archive it to keep that history.");
+      }
+      await tx.productVariant.deleteMany({ where: { productId } });
+      await tx.productImage.deleteMany({ where: { productId } });
+      if (product.images.length) {
+        const nextAttemptAt = new Date();
+        await tx.mediaCleanup.createMany({
+          data: product.images.map(({ publicId }) => ({ publicId, nextAttemptAt })),
+          skipDuplicates: true,
+        });
+      }
+      await tx.product.delete({ where: { id: productId } });
+      await audit(tx, actor, "product.deleted", "product", productId);
+      return product.images;
+    });
+    if (photos.length) {
+      after(async () => { await Promise.all(photos.map(({ publicId }) => cleanCatalogPhotos(publicId))); });
+    }
+    return "/admin/products";
+  });
+}
+
 export async function savePublication(id: string, _state: Result, form: FormData) {
   return change(async (actor) => {
     const productId = identifier.parse(id);

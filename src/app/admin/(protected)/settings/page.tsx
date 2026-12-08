@@ -20,7 +20,7 @@ export default async function StoreSettingsPage() {
         <TextAreaField label="Store description" name="description" maxLength={600} defaultValue={settings.description} />
         <TextField label="Public phone (optional)" name="phone" type="tel" defaultValue={settings.phone} />
         <TextField label="Public WhatsApp number (optional)" name="whatsapp" type="tel" defaultValue={settings.whatsapp} />
-        <p className="text-sm text-muted-foreground">These numbers appear in the store footer. Use international format, such as +255712345678. Clear a number to hide it.</p>
+        <p className="text-sm text-muted-foreground">Both numbers appear in the store footer. The WhatsApp number also powers the floating chat button. Use international format, such as +255712345678. Clear the WhatsApp number to hide both chat links.</p>
         <CheckField name="showSoldOut" defaultChecked={settings.showSoldOut}>Show sold-out products</CheckField>
       </CatalogForm>
     </div>

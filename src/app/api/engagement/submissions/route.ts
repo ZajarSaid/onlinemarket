@@ -5,11 +5,21 @@ import { guestSubmission, hasPublicContact } from "@/modules/engagement/validati
 import { allowEngagement, engagementResponse, sameOrigin, smallJson } from "@/server/engagement-request";
 
 const accepted = "Thanks. Your submission was received.";
+const fieldErrors: ReadonlyMap<string, string> = new Map([
+  ["privateName", "Enter your name (up to 100 characters)."],
+  ["phone", "Enter a valid phone number, such as 0712 345 678 or +255 712 345 678."],
+  ["displayName", "Enter a public display name (up to 50 characters)."],
+  ["message", "Enter a message (up to 1,500 characters)."],
+]);
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return engagementResponse(403, "Submit from the storefront.");
   const result = guestSubmission.safeParse(await smallJson(request));
-  if (!result.success) return engagementResponse(400, "Check your name, phone number and message.");
+  if (!result.success) {
+    const field = result.error.issues[0]?.path[0];
+    const message = typeof field === "string" ? fieldErrors.get(field) : undefined;
+    return engagementResponse(400, message ?? "Could not read your submission. Refresh the page and try again.");
+  }
   const input = result.data;
   if (input.website) return engagementResponse(200, accepted);
   if (input.kind === "COMMENT" && (hasPublicContact(input.displayName) || hasPublicContact(input.message))) {

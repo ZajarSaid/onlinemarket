@@ -55,4 +55,4 @@ Owner catalog management and the guest storefront are implemented. See [catalog 
 
 ## Phases 6 through 8 implementation
 
-Local media, guest submissions, moderation and aggregate analytics are implemented under the approved MVP scope. See [engagement delivery](engagement-delivery.md) for setup, retention, deployment limits and smoke checks. WhatsApp remains deferred. Cloudinary uploads were subsequently integrated. See [Cloudinary product photos](cloudinary.md).
+Local media, guest submissions, moderation and aggregate analytics are implemented under the approved MVP scope. See [engagement delivery](engagement-delivery.md) for setup, retention, deployment limits and smoke checks. The floating WhatsApp button and footer link use the public number in Store settings. Cloudinary uploads were subsequently integrated. See [Cloudinary product photos](cloudinary.md).

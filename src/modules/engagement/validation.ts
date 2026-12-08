@@ -2,6 +2,7 @@ import { z } from "zod";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 const phone = z.string().trim().transform((value) => value.replace(/[() .-]/g, ""))
+  .transform((value) => value.replace(/^0([67]\d{8})$/, "+255$1"))
   .pipe(z.string().regex(/^\+?[1-9]\d{7,14}$/));
 
 export const guestSubmission = z.discriminatedUnion("kind", [

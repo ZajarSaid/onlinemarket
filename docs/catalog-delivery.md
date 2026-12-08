@@ -12,6 +12,8 @@ Acceptance checks include hostile public route reads, concurrent changes to publ
 
 ## Development setup and smoke test
 
+The product editor allows permanent deletion when the product has no linked inquiries, comments or analytics. The owner-only catalog action locks the product and removes the product, variants and photo records, queues photo cleanup, and records an audit entry in one transaction. Products with history can be archived. Verify confirmation and return to Products with a disposable product. No schema change is required.
+
 The owner uses Set as cover in the product photo editor. The catalog action moves the selected photo to the front under the existing product lock. Other photos keep their relative order, and uploads append under the same lock. To verify, add three photos, choose the third as cover, and check the storefront card and gallery.
 
 1. Apply the checked-in migrations to the AlwaysData development database from a terminal that can reach it with `npx prisma migrate deploy`. The catalog migration adds Bags, Shorts and Trousers.

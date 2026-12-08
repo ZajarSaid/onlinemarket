@@ -29,10 +29,12 @@ function post(path, data, from = origin) {
 test("inquiry and public comment require separate private and public fields", () => {
   const inquiry = guestSubmission.parse({ ...fixture, kind: "INQUIRY", displayName: "Ignored" });
   assert.equal(inquiry.phone, "+255712345678");
+  assert.equal(guestSubmission.parse({ ...fixture, kind: "INQUIRY", phone: "0712 345 678" }).phone, inquiry.phone);
   assert.equal("displayName" in inquiry, false);
   assert.equal(guestSubmission.safeParse({ ...fixture, kind: "COMMENT" }).success, false);
   assert.equal(guestSubmission.safeParse({ ...fixture, kind: "COMMENT", displayName: "Zed", phone: "invalid" }).success, false);
   assert.equal(guestSubmission.safeParse({ ...fixture, kind: "COMMENT", displayName: "Zed" }).success, true);
+  assert.equal(guestSubmission.parse({ ...fixture, kind: "COMMENT", displayName: "Zed", phone: "0623-456-789" }).phone, "+255623456789");
 });
 
 test("public comment safety flags obvious phone numbers and email addresses", () => {
@@ -55,6 +57,9 @@ test("public write routes reject cross-origin, oversized and invalid requests be
   assert.equal((await submit(post("/api/engagement/submissions", { ...fixture, kind: "INQUIRY", message: "x".repeat(9000) }))).status, 400);
   assert.equal((await submit(post("/api/engagement/submissions", { ...fixture, kind: "COMMENT", displayName: "Customer", message: "Call +255712345678" }))).status, 400);
   assert.equal((await submit(post("/api/engagement/submissions", { ...fixture, kind: "INQUIRY", website: "bot" }))).status, 200);
+  const invalidPhone = await submit(post("/api/engagement/submissions", { ...fixture, kind: "INQUIRY", phone: "0712" }));
+  assert.equal(invalidPhone.status, 400);
+  assert.match((await invalidPhone.json()).message, /Enter a valid phone number/);
 });
 
 test("analytics limits date ranges and starts the reporting day at Dar es Salaam midnight", () => {

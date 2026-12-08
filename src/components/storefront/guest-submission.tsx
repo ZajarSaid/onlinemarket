@@ -41,7 +41,7 @@ export function GuestSubmission({ productSlug, kind }: { productSlug: string; ki
       {isComment ? "Thanks. Your comment is waiting for review." : "Thanks. The owner received your inquiry."}
     </p> : <form onSubmit={submit} className="space-y-3 pb-4">
       <TextField label="Your name (private)" name="privateName" autoComplete="name" required maxLength={100} />
-      <TextField label="Phone (private)" name="phone" type="tel" autoComplete="tel" required maxLength={25} />
+      <TextField label="Phone (private)" name="phone" type="tel" autoComplete="tel" placeholder="e.g. 0712 345 678" required maxLength={25} />
       {isComment && <TextField label="Display name (public after approval)" name="displayName" required maxLength={50} />}
       <TextAreaField label={isComment ? "Comment (public after approval)" : "Question or message (private)"} name="message" required maxLength={1500} />
       <div hidden aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>
