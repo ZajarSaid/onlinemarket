@@ -77,13 +77,14 @@ export async function deleteProduct(id: string, _state: Result, form: FormData) 
       const product = await tx.product.findUniqueOrThrow({
         where: { id: productId },
         select: {
-          _count: { select: { submissions: true, interactionEvents: true } },
+          _count: { select: { submissions: true } },
           images: { select: { publicId: true } },
         },
       });
-      if (product._count.submissions || product._count.interactionEvents) {
-        throw new CatalogError("This product has saved inquiries, comments or analytics. Archive it to keep that history.");
+      if (product._count.submissions > 0) {
+        throw new CatalogError("This product has saved inquiries or comments. Archive it to keep those messages.");
       }
+      await tx.interactionEvent.deleteMany({ where: { productId } });
       await tx.productVariant.deleteMany({ where: { productId } });
       await tx.productImage.deleteMany({ where: { productId } });
       if (product.images.length) {

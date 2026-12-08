@@ -23,13 +23,13 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         images: { orderBy: imageOrder },
         variants: { orderBy: [{ colourKey: "asc" }, { sizeKey: "asc" }] },
         category: { select: { isVisible: true } },
-        _count: { select: { submissions: true, interactionEvents: true } },
+        _count: { select: { submissions: true } },
       },
     }),
     db.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, isVisible: true } }),
   ]);
   if (!product) notFound();
-  const hasHistory = product._count.submissions > 0 || product._count.interactionEvents > 0;
+  const hasSubmissions = product._count.submissions > 0;
 
   return <>
     <Link href="/admin/products" className="text-sm text-primary underline">Back to products</Link>
@@ -90,10 +90,10 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     </section>
     <details className="mt-10 max-w-xl border-t border-border pt-4">
       <summary className="min-h-11 cursor-pointer py-2 font-semibold text-destructive">Delete product</summary>
-      {hasHistory ? <p className="text-sm text-muted-foreground">
-        This product has saved inquiries, comments or analytics. Choose Archived under Publication to remove it from the storefront and keep its history.
+      {hasSubmissions ? <p className="text-sm text-muted-foreground">
+        This product has saved inquiries or comments. Choose Archived under Publication to remove it from the storefront and keep those messages.
       </p> : <CatalogForm action={deleteProduct.bind(null, product.id)} button="Delete permanently">
-        <p className="text-sm text-muted-foreground">This permanently deletes the product, its photos and its variants.</p>
+        <p className="text-sm text-muted-foreground">This permanently deletes the product, its photos, variants and any analytics linked to it.</p>
         <CheckField name="confirm" required>Confirm permanent deletion</CheckField>
       </CatalogForm>}
     </details>
