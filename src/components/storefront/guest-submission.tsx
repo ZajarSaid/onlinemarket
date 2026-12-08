@@ -49,7 +49,7 @@ export function GuestSubmission({ productSlug, kind }: { productSlug: string; ki
         {isComment ? "Keep contact details out of your comment. " : "The owner can use your phone number to follow up. "}
         <Link href="/privacy" className="underline">How we use your information</Link>
       </p>
-      <Button type="submit" disabled={pending}>{pending ? "Sending…" : isComment ? "Submit comment" : "Send inquiry"}</Button>
+      <Button type="submit" className="w-full sm:w-auto" disabled={pending}>{pending ? "Sending…" : isComment ? "Submit comment" : "Send inquiry"}</Button>
       {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
     </form>}
   </details>;

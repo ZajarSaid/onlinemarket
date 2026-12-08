@@ -67,9 +67,9 @@ export async function SubmissionInbox({ kind, query }: { kind: "COMMENT" | "INQU
         </details>
       </li>)}
     </ul>
-    {(page > 1 || submissions.length > pageSize) && <nav aria-label="Inbox pages" className="mt-5 flex gap-4 text-sm">
-      {page > 1 && <Link href={listHref(page - 1)} className="underline">Previous page</Link>}
-      {submissions.length > pageSize && <Link href={listHref(page + 1)} className="underline">Next page</Link>}
+    {(page > 1 || submissions.length > pageSize) && <nav aria-label="Inbox pages" className="mt-5 flex flex-wrap gap-4 text-sm">
+      {page > 1 && <Link href={listHref(page - 1)} className="inline-flex min-h-11 items-center underline">Previous page</Link>}
+      {submissions.length > pageSize && <Link href={listHref(page + 1)} className="inline-flex min-h-11 items-center underline">Next page</Link>}
     </nav>}
   </>;
 }

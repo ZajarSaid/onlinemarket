@@ -46,3 +46,9 @@ Also discovered build-design, explain-interface, interface-review, break, state-
 ## Storefront navigation and footer
 
 The header marks the current catalog section and animates the underline and press state over 120 to 150 ms. Hover effects apply to hover-capable pointers, and the active and focus cues remain visible with reduced motion. The forest footer uses the store name and description, catalog links, privacy, and a back-to-top anchor. Its Contact section shows the call and WhatsApp links configured in Store settings and disappears when both numbers are blank.
+
+### Phone layouts
+
+The owner navigation uses a compact grid on narrow screens. Product and category rows reserve space for the Edit action while names wrap. Search uses its own row on phones, and catalog saves, photo uploads and guest submissions use full-width actions. Analytics keeps its table inside a focusable scroll region.
+
+Check the storefront, product detail and signed-in owner pages at 320px and 390px, then check tablet and desktop widths. Include long store, category and product names, an expanded filter panel, a selected photo filename, and a populated analytics table.

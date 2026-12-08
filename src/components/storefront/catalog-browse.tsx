@@ -44,35 +44,35 @@ export async function CatalogBrowse({ params, path, categorySlug, showLatestArri
     {params.q && <TrackView key={createHash("sha256").update(params.q).digest("hex")} type="SEARCH" slug={categorySlug} />}
     <form method="get" action={path} className="space-y-4 border-y border-border py-4">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="block min-w-0 grow space-y-2">
+        <label className="block min-w-0 basis-full grow space-y-2 sm:basis-0">
           <span className="block text-sm font-semibold">Search products</span>
           <Input name="q" type="search" maxLength={100} defaultValue={params.q} />
         </label>
-        <Button type="submit">Search</Button>
+        <Button type="submit" className="grow sm:grow-0">Search</Button>
         <Link href={path} className="flex min-h-11 items-center px-2 text-sm text-primary underline">Clear</Link>
       </div>
       <details open={!!(params.colour || params.size || params.sort)}>
         <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Filters and sorting <span aria-hidden="true" className="ms-2">+</span></summary>
         <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3">
-          <label className="block space-y-2 text-sm font-semibold">Colour
+          <label className="block min-w-0 space-y-2 text-sm font-semibold">Colour
             <select className={selectClass} name="colour" defaultValue={params.colour}>
               <option value="">Any colour</option>
               {options(result.colours, params.colour).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
             </select>
           </label>
-          <label className="block space-y-2 text-sm font-semibold">Size
+          <label className="block min-w-0 space-y-2 text-sm font-semibold">Size
             <select className={selectClass} name="size" defaultValue={params.size}>
               <option value="">Any size</option>
               {options(result.sizes, params.size).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
             </select>
           </label>
-          <label className="block space-y-2 text-sm font-semibold">Sort by
+          <label className="block min-w-0 space-y-2 text-sm font-semibold">Sort by
             <select className={selectClass} name="sort" defaultValue={params.sort}>
               <option value="">Newest</option><option value="price-low">Lowest price</option><option value="price-high">Highest price</option>
             </select>
           </label>
         </div>
-        <Button type="submit" variant="outline" className="mt-4">Apply filters</Button>
+        <Button type="submit" variant="outline" className="mt-4 w-full sm:w-auto">Apply filters</Button>
       </details>
     </form>
 

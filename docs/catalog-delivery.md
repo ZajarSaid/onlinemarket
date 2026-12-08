@@ -23,7 +23,7 @@ The owner uses Set as cover in the product photo editor. The catalog action move
 5. Set a separate `CRON_SECRET` on Vercel for the scheduled `/api/jobs/catalog-media` cleanup. Removing a photo immediately detaches it from the product; the job removes the provider asset and requests CDN invalidation. A failed or interrupted upload can be reclaimed after the grace period. Check the cleanup endpoint’s result after initial deployment.
 6. With five or more visible products, open the home and Products pages on a narrow and wide screen. Check that the four newest publications appear above All Products. Search, apply a filter, and open a later page to confirm the arrivals section disappears. With at most four visible products, confirm only All Products appears.
 
-Products are archived through publication status and can be restored by changing that status. Category slugs stay fixed after creation, and product slugs stay fixed after first publication. Browse text search and public visibility run in PostgreSQL. Variant and price filters, price sorting and pagination run in the server over the eligible rows for modest catalog sizes.
+Products are archived through publication status and can be restored by changing that status. Category slugs stay fixed after creation. Product URLs are generated from the name when creating a draft or renaming an unpublished product. Duplicate slugs get a numeric suffix. Product URLs stay fixed after first publication. Browse text search and public visibility run in PostgreSQL. Variant and price filters, price sorting and pagination run in the server over the eligible rows for modest catalog sizes.
 
 ## Verification results
 

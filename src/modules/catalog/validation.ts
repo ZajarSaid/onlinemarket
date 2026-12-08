@@ -18,12 +18,18 @@ export const categoryFields = z.object({
 
 export const productFields = z.object({
   name: z.string().trim().min(1).max(120),
-  slug: slugField,
   categoryId: identifier,
   description: z.string().trim().min(1).max(3000),
   basePrice: price,
   availability: stock,
 });
+
+export function productSlug(name: string, sequence = 1) {
+  const suffix = sequence === 1 ? "" : `-${sequence}`;
+  const base = name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return (base.slice(0, 80 - suffix.length).replace(/-$/, "") || "product") + suffix;
+}
 
 export const variantFields = z.object({
   colourLabel: z.string().trim().min(1).max(50),

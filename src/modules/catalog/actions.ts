@@ -8,7 +8,7 @@ import { z } from "zod";
 import { requireOwner } from "@/server/auth/require-owner";
 import { getDatabase } from "@/server/db/client";
 import { audit, CatalogError, imageOrder, lockProduct, SETTINGS_ID } from "./store";
-import { categoryFields, filterKey, identifier, productFields, publication, settingsFields, variantFields, imageFields } from "./validation";
+import { categoryFields, filterKey, identifier, productFields, productSlug, publication, settingsFields, variantFields, imageFields } from "./validation";
 
 type Result = { error?: string; success?: string };
 
@@ -55,12 +55,28 @@ export async function saveProduct(id: string | null, _state: Result, form: FormD
   return change(async (actor) => {
     const data = productFields.parse(Object.fromEntries(form));
     const product = await getDatabase().$transaction(async (tx) => {
+      let regenerateSlug = true;
       if (id) {
         await lockProduct(tx, identifier.parse(id));
-        const stored = await tx.product.findUniqueOrThrow({ where: { id }, select: { slug: true, publishedAt: true } });
-        if (stored.publishedAt && stored.slug !== data.slug) throw new CatalogError("The URL stays fixed after first publication.");
+        const stored = await tx.product.findUniqueOrThrow({
+          where: { id },
+          select: { name: true, publishedAt: true },
+        });
+        regenerateSlug = !stored.publishedAt && stored.name !== data.name;
       }
-      const row = id ? await tx.product.update({ where: { id }, data }) : await tx.product.create({ data });
+
+      let slug = productSlug(data.name);
+      if (regenerateSlug) {
+        // Serialize slug allocation so simultaneous saves can each choose a unique URL.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('catalog.product.slug'))`;
+        let sequence = 1;
+        while (await tx.product.findFirst({ where: { slug, id: id ? { not: id } : undefined }, select: { id: true } })) {
+          slug = productSlug(data.name, ++sequence);
+        }
+      }
+      const row = id
+        ? await tx.product.update({ where: { id }, data: { ...data, ...(regenerateSlug ? { slug } : {}) } })
+        : await tx.product.create({ data: { ...data, slug } });
       await audit(tx, actor, id ? "product.updated" : "product.created", "product", row.id);
       return row;
     });

@@ -27,21 +27,21 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     <section>
       <h2 className="text-lg font-semibold">Daily activity</h2>
       {data.daily.length ? <ul className="mt-3 max-w-2xl divide-y divide-border">
-        {data.daily.map((row) => <li key={row.date} className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 py-2 text-sm">
+        {data.daily.map((row) => <li key={row.date} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2 text-sm">
           <time dateTime={row.date}>{row.date}</time>
-          <meter min={0} max={highest} value={row.count} aria-hidden="true" className="w-full" />
+          <meter min={0} max={highest} value={row.count} aria-hidden="true" className="w-full min-w-0" />
           <span className="text-end tabular-nums">{row.count}</span>
         </li>)}
       </ul> : <p className="mt-2 text-muted-foreground">No activity recorded for this range.</p>}
     </section>
     <section>
       <h2 className="text-lg font-semibold">Most active products</h2>
-      {data.topProducts.length ? <div className="overflow-x-auto">
+      {data.topProducts.length ? <div className="max-w-full overflow-x-auto" role="region" aria-label="Most active products table" tabIndex={0}>
         <table className="mt-3 w-full max-w-3xl text-sm">
           <thead><tr className="border-b border-border text-start"><th className="py-2 pe-3 text-start" scope="col">Product</th><th className="px-2 text-end" scope="col">Views</th><th className="px-2 text-end" scope="col">Calls</th><th className="px-2 text-end" scope="col">Total</th></tr></thead>
           <tbody className="divide-y divide-border">
             {data.topProducts.map((product) => <tr key={product.id}>
-              <th className="break-words py-2 pe-3 text-start font-medium" scope="row">{product.name}</th>
+              <th className="[overflow-wrap:anywhere] py-2 pe-3 text-start font-medium" scope="row">{product.name}</th>
               <td className="px-2 text-end tabular-nums">{product.views}</td>
               <td className="px-2 text-end tabular-nums">{product.calls}</td>
               <td className="px-2 text-end tabular-nums">{product.count}</td>

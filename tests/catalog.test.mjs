@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isAvailable, matchesOptions, priceRange, variantIsAvailable } from "../src/modules/catalog/rules.ts";
 import { browseParams, publicProductWhere } from "../src/modules/catalog/public.ts";
-import { productFields, variantFields } from "../src/modules/catalog/validation.ts";
+import { productFields, productSlug, slugField, variantFields } from "../src/modules/catalog/validation.ts";
 import { getOwnerSession } from "../src/server/auth/owner.ts";
 import { POST as upload } from "../src/app/api/admin/product-images/route.ts";
 
@@ -48,15 +48,25 @@ test("public queries require a published product and a visible category", () => 
 
 test("catalog inputs reject invalid prices, slugs and non-raster swatch values", () => {
   const valid = {
-    name: "Canvas bag", slug: "canvas-bag", categoryId: "d2123a37-1a0a-4a20-84a4-dc802adf1501",
+    name: "Canvas bag", categoryId: "d2123a37-1a0a-4a20-84a4-dc802adf1501",
     description: "Canvas bag", availability: "AVAILABLE", basePrice: "25000.50",
   };
   assert.equal(productFields.safeParse(valid).success, true);
   for (const basePrice of ["0", "-1", "20.301", "1e6", "10000000000"]) {
     assert.equal(productFields.safeParse({ ...valid, basePrice }).success, false);
   }
-  assert.equal(productFields.safeParse({ ...valid, slug: "../private" }).success, false);
+  assert.equal(slugField.safeParse("../private").success, false);
+  assert.deepEqual(productFields.parse({ ...valid, slug: "../private" }), productFields.parse(valid));
   assert.equal(variantFields.safeParse({ colourLabel: "Blue", sizeLabel: "", colourHex: "url(a)", priceOverride: "", availability: "AVAILABLE" }).success, false);
+});
+
+test("product slugs normalize names and fit the URL limit with duplicate suffixes", () => {
+  assert.equal(productSlug("  Café & Canvas Bag! "), "cafe-canvas-bag");
+  assert.equal(productSlug("Canvas Bag", 2), "canvas-bag-2");
+  assert.equal(productSlug("👜"), "product");
+  const longSlug = productSlug("Canvas Bag ".repeat(12), 12);
+  assert.equal(slugField.safeParse(longSlug).success, true);
+  assert.ok(longSlug.endsWith("-12"));
 });
 
 test("catalog query input is bounded and unsupported values are ignored", () => {

@@ -3,7 +3,7 @@ import { CheckField, SelectField, TextAreaField, TextField } from "./fields";
 import { saveCategory, saveProduct, saveVariant, removeVariant } from "@/modules/catalog/actions";
 
 type Category = { id: string; name: string; slug: string; description: string; sortOrder: number; isVisible: boolean };
-type Product = { id: string; name: string; slug: string; description: string; categoryId: string; basePrice: string; availability: string; publishedAt: Date | null };
+type Product = { id: string; name: string; description: string; categoryId: string; basePrice: string; availability: string };
 type Variant = { id: string; colourLabel: string; sizeLabel: string | null; colourHex: string | null; priceOverride: string | null; availability: string };
 
 export function CategoryEditor({ category }: { category?: Category }) {
@@ -19,7 +19,6 @@ export function CategoryEditor({ category }: { category?: Category }) {
 export function ProductEditor({ product, categories }: { product?: Product; categories: Pick<Category, "id" | "name" | "isVisible">[] }) {
   return <CatalogForm action={saveProduct.bind(null, product?.id ?? null)} button={product ? "Save product" : "Create draft"}>
     <TextField label="Product name" name="name" required maxLength={120} defaultValue={product?.name} />
-    <TextField label="URL slug" name="slug" required maxLength={80} placeholder="e.g. canvas-shoulder-bag" readOnly={!!product?.publishedAt} defaultValue={product?.slug} />
     <SelectField label="Category" name="categoryId" required defaultValue={product?.categoryId ?? ""}>
       <option value="" disabled>Choose a category</option>
       {categories.map((category) => <option key={category.id} value={category.id}>{category.name}{category.isVisible ? "" : " (hidden)"}</option>)}

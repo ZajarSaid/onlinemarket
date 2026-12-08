@@ -21,7 +21,7 @@ export function CatalogForm({ action, button = "Save changes", children, classNa
     }}>
       {children}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={pending}>{pending ? "Saving…" : button}</Button>
+        <Button type="submit" className="w-full sm:w-auto" disabled={pending}>{pending ? "Saving…" : button}</Button>
         {result.error && <p role="alert" className="text-sm text-destructive">{result.error}</p>}
         {result.success && <p role="status" className="text-sm text-success">{result.success}</p>}
       </div>

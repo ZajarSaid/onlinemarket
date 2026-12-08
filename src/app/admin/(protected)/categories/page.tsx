@@ -16,7 +16,7 @@ export default async function CategoriesPage() {
     </div>
     {!categories.length ? <p className="mt-7 text-muted-foreground">Create a category before adding products.</p> :
       <ul className="mt-6 divide-y divide-border border-y border-border">
-        {categories.map((category) => <li key={category.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+        {categories.map((category) => <li key={category.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
           <div className="min-w-0 break-words">
             <h2 className="font-semibold">{category.name}</h2>
             <p className="text-sm text-muted-foreground">{category._count.products} products · {category.isVisible ? "Visible" : "Hidden"}</p>
