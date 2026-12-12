@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
+import { AdminHeading, EmptyPanel, StatusBadge } from "@/components/admin/presentation";
+import { StoreIcon, categoryIcon } from "@/components/storefront/store-icon";
 import { requireOwner } from "@/server/auth/require-owner";
 import { getDatabase } from "@/server/db/client";
 
@@ -9,20 +11,19 @@ export default async function CategoriesPage() {
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }, { id: "asc" }],
     include: { _count: { select: { products: true } } },
   });
-  return <>
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <h1 className="font-display text-display">Categories</h1>
-      <ButtonLink><Link href="/admin/categories/new">New category</Link></ButtonLink>
-    </div>
-    {!categories.length ? <p className="mt-7 text-muted-foreground">Create a category before adding products.</p> :
-      <ul className="mt-6 divide-y divide-border border-y border-border">
-        {categories.map((category) => <li key={category.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
-          <div className="min-w-0 break-words">
-            <h2 className="font-semibold">{category.name}</h2>
-            <p className="text-sm text-muted-foreground">{category._count.products} products · {category.isVisible ? "Visible" : "Hidden"}</p>
+  return <div className="space-y-6">
+    <AdminHeading title="Categories" description="Organize products and manage category visibility." action={<ButtonLink><Link href="/admin/categories/new"><StoreIcon name="plus" className="size-4" /> New category</Link></ButtonLink>} />
+    {!categories.length ? <EmptyPanel title="No categories yet" description="Create a category before adding products." /> :
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {categories.map((category) => <li key={category.id} className="surface-card flex min-w-0 flex-col gap-3 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-primary"><StoreIcon name={categoryIcon(category.slug)} className="size-6" /></span>
+            <StatusBadge tone={category.isVisible ? "success" : "neutral"}>{category.isVisible ? "Visible" : "Hidden"}</StatusBadge>
           </div>
+          <h2 className="font-semibold [overflow-wrap:anywhere]">{category.name}</h2>
+          <p className="grow text-sm text-muted-foreground tabular-nums">{category._count.products} {category._count.products === 1 ? "product" : "products"}</p>
           <ButtonLink variant="outline"><Link href={"/admin/categories/" + category.id + "/edit"}>Edit <span className="sr-only">{category.name}</span></Link></ButtonLink>
         </li>)}
       </ul>}
-  </>;
+  </div>;
 }

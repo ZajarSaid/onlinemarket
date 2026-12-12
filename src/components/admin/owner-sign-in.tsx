@@ -3,13 +3,16 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { StoreIcon } from "@/components/storefront/store-icon";
 
 export function OwnerSignIn() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const fields = Object.fromEntries(new FormData(event.currentTarget));
     setError("");
     setBusy(true);
@@ -41,17 +44,24 @@ export function OwnerSignIn() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-7 space-y-5" aria-busy={busy}>
+    <form onSubmit={submit} className="mt-6 space-y-5" aria-busy={busy}>
       <label className="block space-y-2">
         <span className="block text-sm font-semibold">Email</span>
-        <Input type="email" name="email" autoComplete="username" required maxLength={254} />
+        <span className="relative block"><StoreIcon name="mail" className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" /><Input type="email" name="email" autoComplete="username" required maxLength={254} className="ps-10" placeholder="you@example.com" /></span>
       </label>
-      <label className="block space-y-2">
-        <span className="block text-sm font-semibold">Password</span>
-        <Input type="password" name="password" autoComplete="current-password" required maxLength={128} />
-      </label>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
+      <div className="space-y-2">
+        <label htmlFor="owner-password" className="block text-sm font-semibold">Password</label>
+        <div className="relative">
+          <StoreIcon name="lock" className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+          <Input id="owner-password" type={showPassword ? "text" : "password"} name="password" autoComplete="current-password" required maxLength={128} className="ps-10 pe-12" />
+          <button type="button" onClick={() => setShowPassword((visible) => !visible)}
+            aria-label={showPassword ? "Hide password" : "Show password"} className="absolute inset-y-0 end-0 inline-flex min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-primary">
+            <StoreIcon name={showPassword ? "eye-off" : "eye"} className="size-5" />
+          </button>
+        </div>
+      </div>
+      {error && <p role="alert" className="rounded-md bg-muted p-3 text-sm text-destructive">{error}</p>}
+      <Button type="submit" disabled={busy} className="w-full">{busy ? "Signing in..." : "Sign in"}{!busy && <StoreIcon name="arrow" className="size-4" />}</Button>
     </form>
   );
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AdminHeading } from "@/components/admin/presentation";
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/server/auth/require-owner";
 import { getDatabase } from "@/server/db/client";
@@ -11,9 +11,8 @@ export default async function EditCategoryPage({ params }: { params: Promise<{ i
   if (!id.success) notFound();
   const category = await getDatabase().category.findUnique({ where: { id: id.data } });
   if (!category) notFound();
-  return <div className="max-w-xl">
-    <Link href="/admin/categories" className="text-sm text-primary underline">Back to categories</Link>
-    <h1 className="mt-4 font-display text-display">Edit category</h1>
-    <div className="mt-7"><CategoryEditor category={category} /></div>
+  return <div className="max-w-3xl space-y-6">
+    <AdminHeading title="Edit category" description="Set the category details and storefront visibility." back={{href: "/admin/categories", label: "Back to categories"}} />
+    <div className="surface-card p-4 sm:p-6"><CategoryEditor category={category} /></div>
   </div>;
 }

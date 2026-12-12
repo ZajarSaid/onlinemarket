@@ -4,12 +4,14 @@ import type { ComponentProps, ReactElement } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 text-center text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 motion-safe:transition-colors motion-safe:duration-120",
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 text-center text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 motion-safe:transition-[background-color,color,border-color,scale] motion-safe:duration-150 motion-safe:ease-out motion-safe:active:scale-[0.98] disabled:active:scale-100",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground pointer-fine:hover:bg-primary-hover",
-        outline: "border border-input bg-background text-foreground pointer-fine:hover:bg-muted",
+        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
+        outline: "border border-input bg-raised text-foreground hover:bg-muted",
+        secondary: "bg-muted text-foreground hover:bg-primary-soft",
+        destructive: "bg-destructive text-primary-foreground hover:bg-destructive/90",
       },
     },
     defaultVariants: { variant: "default" },

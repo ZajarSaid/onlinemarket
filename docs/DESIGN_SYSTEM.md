@@ -1,4 +1,6 @@
-# Design system direction
+# Design system direction (pre-migration baseline)
+
+> The former forest/serif implementation is recorded below for historical reference. Phase 2 has replaced its runtime tokens with the chocolate foundation. For the approved target visual identity and phase gates, use [DESIGN.md](../DESIGN.md) and [migration plan](design/MIGRATION.md). Apply only the approved migration phase. The public storefront, catalog, owner sign-in, dashboard and management screens now use the new visual identity through Phase 6; Phase 7 source/automated review is complete, with live browser acceptance pending.
 
 A compact fashion catalog focused on product photography. Use warm neutral canvas surfaces, ink text and a restrained forest accent. Storefront listings use image-led layouts and clear price and availability. The owner workspace uses the same typography and colour roles with tighter spacing, table-led views and a quiet navigation rail. Align both interfaces to shared edges, use flat surfaces for structure and reserve elevation for overlays.
 

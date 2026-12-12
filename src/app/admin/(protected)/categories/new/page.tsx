@@ -1,12 +1,11 @@
-import Link from "next/link";
+import { AdminHeading } from "@/components/admin/presentation";
 import { requireOwner } from "@/server/auth/require-owner";
 import { CategoryEditor } from "@/components/admin/catalog-editors";
 
 export default async function NewCategoryPage() {
   await requireOwner();
-  return <div className="max-w-xl">
-    <Link href="/admin/categories" className="text-sm text-primary underline">Back to categories</Link>
-    <h1 className="mt-4 font-display text-display">New category</h1>
-    <div className="mt-7"><CategoryEditor /></div>
+  return <div className="max-w-3xl space-y-6">
+    <AdminHeading title="New category" description="Set the category details and storefront visibility." back={{href: "/admin/categories", label: "Back to categories"}} />
+    <div className="surface-card p-4 sm:p-6"><CategoryEditor /></div>
   </div>;
 }

@@ -33,12 +33,12 @@ export function PhotoUpload({ productId, imageId }: PhotoUploadProps) {
     }
   }
 
-  return <form onSubmit={submit} className="space-y-4">
+  return <form onSubmit={submit} className="space-y-4" aria-busy={pending}>
     <input type="hidden" name="productId" value={productId} />
     {imageId && <input type="hidden" name="imageId" value={imageId} />}
-    <TextField label={(imageId ? "Replacement photo" : "Photo") + " (JPG, PNG or WebP, up to 3 MB)"} name="photo" className="min-w-0 max-w-full file:me-2 file:rounded-sm file:bg-muted file:px-2 file:py-1" type="file" accept="image/jpeg,image/png,image/webp" required />
+    <TextField label={(imageId ? "Replacement photo" : "Photo") + " (JPG, PNG or WebP, up to 3 MB)"} name="photo" className="min-w-0 max-w-full file:me-2 file:rounded-md file:bg-muted file:px-2 file:py-1 file:font-semibold file:text-primary" type="file" accept="image/jpeg,image/png,image/webp" required />
     {!imageId && <TextField label="Image description" name="alt" maxLength={200} required />}
     <Button type="submit" className="w-full sm:w-auto" disabled={pending}>{pending ? "Uploading…" : imageId ? "Replace photo" : "Add photo"}</Button>
-    {result && <p className={"text-sm " + (result.success ? "text-success" : "text-destructive")} role={result.success ? "status" : "alert"}>{result.text}</p>}
+    {result && <p className={"rounded-md bg-muted p-3 text-sm " + (result.success ? "text-success" : "text-destructive")} role={result.success ? "status" : "alert"}>{result.text}</p>}
   </form>;
 }

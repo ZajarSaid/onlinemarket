@@ -8,6 +8,15 @@ Read [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md),
 
 Before each approved phase, inspect the existing implementation and document scope, affected modules and dependencies, architectural and security implications, and acceptance criteria. Use the installed design skills mapped in the design system. Follow the modular boundaries, validate server inputs and authorize every protected operation. Preserve public visibility rules and private contact details. Keep changes in scope. After each phase, run lint, type checking and relevant tests, verify responsive flows where applicable, update these documents, and report changes, results, limitations and next work.
 
+
+## Chocolate design migration
+
+- For UI work, read [DESIGN.md](DESIGN.md), [migration plan](docs/design/MIGRATION.md) and the reference image at `docs/design/OnlineMarket E-Commerce Design System.png` alongside the original product and architecture documents.
+- DESIGN.md is the target visual authority; the legacy design-system document describes the pre-migration baseline. Implement only the approved migration phase. Phase 1 is documentation only; do not change runtime styling until Phase 2 is approved.
+- Discover and read installed better-interface, better-ui, better-layout and applicable better-colors, better-typography, better-accessibility, better-motion and better-writing instructions and relevant supporting guides.
+- Use existing Tailwind v4 semantic CSS variables and shadcn primitives; keep one runtime source of truth and avoid arbitrary theme hex, duplicate palettes or new UI dependencies. Preserve intentional status and WhatsApp brand roles; test contrast and responsive layouts.
+- Adapt visual reference to single-vendor clothing catalog in TZS. No customer accounts, shopping carts, payments, orders, multi-seller features, social authentication or other unsupported functionality. Preserve catalog, media, filters, inquiries/comments, contact settings, owner authorization and APIs.
+- Verify branch and working tree before every phase; preserve user changes. Do not switch branches, commit, push or merge without explicit approval. Report source and rendered verification separately.
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
