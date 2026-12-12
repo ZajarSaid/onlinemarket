@@ -5,15 +5,16 @@ import { Button } from "@/components/ui/button";
 
 type Result = { error?: string; success?: string };
 
-export function CatalogForm({ action, button = "Save changes", children, className = "space-y-4" }: {
+export function CatalogForm({ action, button = "Save changes", variant = "default", children, className = "space-y-4" }: {
   action: (state: Result, form: FormData) => Promise<Result>;
   button?: string;
+  variant?: "default" | "outline" | "secondary" | "destructive";
   children?: ReactNode;
   className?: string;
 }) {
   const [result, dispatch, pending] = useActionState(action, {});
   return (
-    <form action={dispatch} className={className} onSubmit={(event) => {
+    <form action={dispatch} className={className} aria-busy={pending} onSubmit={(event) => {
       event.preventDefault();
       if (pending) return;
       const form = new FormData(event.currentTarget);
@@ -21,9 +22,9 @@ export function CatalogForm({ action, button = "Save changes", children, classNa
     }}>
       {children}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" className="w-full sm:w-auto" disabled={pending}>{pending ? "Saving…" : button}</Button>
-        {result.error && <p role="alert" className="text-sm text-destructive">{result.error}</p>}
-        {result.success && <p role="status" className="text-sm text-success">{result.success}</p>}
+        <Button type="submit" variant={variant} className="w-full sm:w-auto" disabled={pending}>{pending ? "Saving…" : button}</Button>
+        {result.error && <p role="alert" className="rounded-md bg-muted p-3 text-sm text-destructive">{result.error}</p>}
+        {result.success && <p role="status" className="rounded-md bg-muted p-3 text-sm text-success">{result.success}</p>}
       </div>
     </form>
   );

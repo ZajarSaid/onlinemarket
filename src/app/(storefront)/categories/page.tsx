@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CategoryTiles } from "@/components/storefront/category-tiles";
+import { StoreIcon } from "@/components/storefront/store-icon";
 import { listPublicCategories, siteUrl } from "@/modules/catalog/public";
 
 export function generateMetadata() {
@@ -7,15 +9,15 @@ export function generateMetadata() {
 
 export default async function CategoryIndexPage() {
   const categories = await listPublicCategories();
-  return <div className="page-container py-9">
-    <h1 className="font-display text-display">Categories</h1>
-    {categories.length ? <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {categories.map((category) => <li key={category.slug}>
-        <Link className="block h-full rounded-lg border border-border p-5 pointer-fine:hover:bg-muted" href={"/categories/" + category.slug}>
-          <h2 className="break-words font-display text-3xl">{category.name}</h2>
-          {category.description && <p className="mt-2 break-words text-sm text-muted-foreground">{category.description}</p>}
-        </Link>
-      </li>)}
-    </ul> : <p className="mt-6 text-muted-foreground">No categories are available yet.</p>}
+  return <div className="page-container space-y-6 py-9">
+    <section className="storefront-hero rounded-2xl p-6 sm:p-8">
+      <p className="text-sm font-semibold text-primary">Explore the collection</p>
+      <h1 className="mt-2 font-display text-display font-bold">Categories</h1>
+      <p className="mt-3 text-muted-foreground">Choose a category to discover products from the store.</p>
+    </section>
+    {categories.length ? <CategoryTiles categories={categories} showDescriptions /> : <div className="surface-card flex flex-col items-center gap-3 p-8 text-center">
+      <StoreIcon name="tag" className="size-9 text-primary" /><p className="font-semibold">No categories are available yet.</p>
+      <Link href="/products" className="inline-flex min-h-11 items-center rounded-md font-semibold text-primary underline">Browse products</Link>
+    </div>}
   </div>;
 }

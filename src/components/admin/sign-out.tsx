@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { StoreIcon } from "@/components/storefront/store-icon";
 
 export function SignOut() {
   const [state, setState] = useState<"ready" | "busy" | "error">("ready");
@@ -26,7 +27,7 @@ export function SignOut() {
 
   return (
     <div>
-      <Button variant="outline" onClick={signOut} disabled={state === "busy"}>Sign out</Button>
+      <Button variant="outline" onClick={signOut} disabled={state === "busy"}><StoreIcon name="logout" className="size-4" />{state === "busy" ? "Signing out..." : "Sign out"}</Button>
       {state === "error" && <p role="alert" className="mt-2 text-sm text-destructive">Sign-out failed. Try again.</p>}
     </div>
   );

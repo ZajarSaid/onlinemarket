@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { AdminHeading, StatusBadge } from "@/components/admin/presentation";
+import { StoreIcon } from "@/components/storefront/store-icon";
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/server/auth/require-owner";
 import { getDatabase } from "@/server/db/client";
@@ -31,15 +32,14 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   if (!product) notFound();
   const hasSubmissions = product._count.submissions > 0;
 
-  return <>
-    <Link href="/admin/products" className="text-sm text-primary underline">Back to products</Link>
-    <h1 className="mt-4 break-words font-display text-display">{product.name}</h1>
-    <div className="mt-8 grid items-start gap-9 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <section className="space-y-5"><h2 className="text-xl font-semibold">Product details</h2>
+  return <div className="space-y-6">
+    <AdminHeading title={product.name} description="Manage product details, publication, photos and variants." back={{href: "/admin/products", label: "Back to products"}} />
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <section className="surface-card min-w-0 space-y-5 p-4 sm:p-6"><h2 className="text-xl font-semibold">Product details</h2>
         <ProductEditor product={{ ...product, basePrice: product.basePrice.toString() }} categories={categories} />
       </section>
-      <section className="space-y-4 border-y border-border py-5">
-        <h2 className="text-xl font-semibold">Publication</h2>
+      <section className="surface-card min-w-0 space-y-4 p-4 sm:p-6">
+        <h2 className="text-xl font-semibold">Publication</h2><StatusBadge tone={product.publicationState === "PUBLISHED" ? "success" : product.publicationState === "DRAFT" ? "warning" : "neutral"}>{product.publicationState.charAt(0) + product.publicationState.slice(1).toLowerCase()}</StatusBadge>
         {!product.category.isVisible && <p className="text-sm text-warning">The category is hidden from the storefront.</p>}
         {!product.images.length && <p className="text-sm text-muted-foreground">Add an image before publishing.</p>}
         <CatalogForm action={savePublication.bind(null, product.id)} button="Save publication status">
@@ -50,52 +50,52 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         </CatalogForm>
       </section>
     </div>
-    <section className="mt-10 space-y-5 border-t border-border pt-6">
-      <h2 className="text-xl font-semibold">Product photos</h2>
-      <div className="grid gap-5 md:grid-cols-2">
+    <section className="surface-card space-y-5 p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-semibold">Product photos</h2><StatusBadge>{product.images.length} / 8 photos</StatusBadge></div><p className="text-sm text-muted-foreground">Manage existing photos or upload a new one.</p>
+      <div className="grid gap-4 xl:grid-cols-2">
         {product.images.map((image, index) => {
           const src = photoUrl(image, 360);
-          return <div key={image.id} className="min-w-0 space-y-4 rounded-lg border border-border p-4">
+          return <div key={image.id} className="min-w-0 space-y-4 rounded-lg border border-border bg-raised p-4">
             {/* Cloudinary serves the resized asset directly. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {src && <img src={src} alt={image.alt} width={180} height={225} className="aspect-[4/5] w-36 rounded-lg bg-muted object-cover" />}
-            <p className="text-sm font-semibold">{index === 0 ? "Cover photo" : "Product photo"}</p>
-            {index !== 0 && <CatalogForm action={setCoverPhoto.bind(null, product.id, image.id)} button="Set as cover" />}
-            <CatalogForm action={saveImage.bind(null, product.id, image.id)} button="Save image description">
+            {src && <img src={src} alt={image.alt} width={180} height={225} className="aspect-[4/5] w-36 max-w-full rounded-lg bg-muted object-cover outline outline-black/10 -outline-offset-1" />}
+            <StatusBadge tone={index === 0 ? "success" : "neutral"}>{index === 0 ? "Cover photo" : "Product photo"}</StatusBadge>
+            {index !== 0 && <CatalogForm action={setCoverPhoto.bind(null, product.id, image.id)} button="Set as cover" variant="outline" />}
+            <CatalogForm action={saveImage.bind(null, product.id, image.id)} button="Save image description" variant="outline">
               <TextField label="Image description" name="alt" required maxLength={200} defaultValue={image.alt} />
             </CatalogForm>
-            <details className="space-y-3">
-              <summary className="cursor-pointer text-sm font-medium">Replace photo</summary>
+            <details className="group space-y-3 border-t border-border pt-3">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-md text-sm font-semibold">Replace photo<StoreIcon name="chevron" className="size-4 group-open:rotate-180" /></summary>
               <PhotoUpload productId={product.id} imageId={image.id} />
             </details>
-            <CatalogForm action={removeImage.bind(null, product.id, image.id)} button="Remove photo">
+            <CatalogForm action={removeImage.bind(null, product.id, image.id)} button="Remove photo" variant="destructive" className="space-y-3 border-t border-border pt-3">
               <CheckField name="confirm" required>Confirm photo removal</CheckField>
             </CatalogForm>
           </div>;
         })}
       </div>
-      {product.images.length < 8 && <div className="max-w-xl"><PhotoUpload productId={product.id} /></div>}
+      {product.images.length < 8 && <div className="rounded-lg border border-border bg-raised p-4"><h3 className="mb-4 font-semibold">Add a photo</h3><div className="max-w-xl"><PhotoUpload productId={product.id} /></div></div>}
     </section>
-    <section className="mt-10 space-y-5 border-t border-border pt-6">
-      <h2 className="text-xl font-semibold">Variants</h2>
-      <div className="grid gap-5 md:grid-cols-2">
-        {product.variants.map((variant) => <div key={variant.id} className="min-w-0 rounded-lg border border-border p-4">
+    <section className="surface-card space-y-5 p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-semibold">Variants</h2><StatusBadge>{product.variants.length} / 40 variants</StatusBadge></div><p className="text-sm text-muted-foreground">Set colour, size, stock and optional price differences.</p>
+      <div className="grid gap-4 xl:grid-cols-2">
+        {product.variants.map((variant) => <div key={variant.id} className="min-w-0 space-y-4 rounded-lg border border-border bg-raised p-4"><h3 className="font-semibold [overflow-wrap:anywhere]">{variant.colourLabel}{variant.sizeLabel ? " / " + variant.sizeLabel : ""}</h3>
           <VariantEditor productId={product.id} variant={{ ...variant, priceOverride: variant.priceOverride?.toString() ?? null }} />
         </div>)}
       </div>
-      {product.variants.length < 40 && <div className="max-w-xl">
+      {product.variants.length < 40 && <div className="rounded-lg border border-border bg-raised p-4">
         <h3 className="mb-4 font-semibold">New variant</h3>
         <VariantEditor productId={product.id} />
       </div>}
     </section>
-    <details className="mt-10 max-w-xl border-t border-border pt-4">
-      <summary className="min-h-11 cursor-pointer py-2 font-semibold text-destructive">Delete product</summary>
+    <details className="surface-card group max-w-3xl space-y-3 p-4 sm:p-6">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-md font-semibold text-destructive">Delete product<StoreIcon name="chevron" className="size-5 group-open:rotate-180" /></summary>
       {hasSubmissions ? <p className="text-sm text-muted-foreground">
         This product has saved inquiries or comments. Choose Archived under Publication to remove it from the storefront and keep those messages.
-      </p> : <CatalogForm action={deleteProduct.bind(null, product.id)} button="Delete permanently">
+      </p> : <CatalogForm action={deleteProduct.bind(null, product.id)} button="Delete permanently" variant="destructive">
         <p className="text-sm text-muted-foreground">This permanently deletes the product, its photos, variants and any analytics linked to it.</p>
         <CheckField name="confirm" required>Confirm permanent deletion</CheckField>
       </CatalogForm>}
     </details>
-  </>;
+  </div>;
 }

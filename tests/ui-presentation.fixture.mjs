@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime.js";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime.js";
+import { SiteHeader } from "../src/components/storefront/site-header.tsx";
+import { SiteFooter } from "../src/components/storefront/site-footer.tsx";
+import { CategoryTiles } from "../src/components/storefront/category-tiles.tsx";
+import { ProductGrid } from "../src/components/storefront/product-grid.tsx";
+import { ProductDetail } from "../src/components/storefront/product-detail.tsx";
+import { ProductContact } from "../src/components/storefront/engagement.tsx";
+import { GuestSubmission } from "../src/components/storefront/guest-submission.tsx";
+import { OwnerNavigation } from "../src/components/admin/owner-navigation.tsx";
+import { OwnerSignIn } from "../src/components/admin/owner-sign-in.tsx";
+import { SignOut } from "../src/components/admin/sign-out.tsx";
+import { CatalogForm } from "../src/components/admin/catalog-form.tsx";
+import { CheckField } from "../src/components/admin/fields.tsx";
+import { PhotoUpload } from "../src/components/admin/photo-upload.tsx";
+import { AdminHeading, StatusBadge, EmptyPanel } from "../src/components/admin/presentation.tsx";
+
+const el = React.createElement;
+const render = (Component, props) => renderToStaticMarkup(el(Component, props));
+const withPath = (Component, props, value) => renderToStaticMarkup(el(PathnameContext.Provider, { value }, el(Component, props)));
+const product = {
+  slug: "fixture-bag", name: "Fixture bag", category: { name: "Bags", slug: "bags" },
+  description: "Synthetic catalog fixture", basePrice: 25000, availability: "AVAILABLE",
+  variants: [{ id: "option-1", colourLabel: "Brown", sizeLabel: "Small", availability: "AVAILABLE", priceOverride: 20000 }],
+  images: [
+    { id: "photo-1", src: "/full", medium: "/medium", small: "/small", alt: "Bag front", width: 400, height: 500 },
+    { id: "photo-2", src: "/back", medium: "/back-medium", small: "/back-small", alt: "Bag back", width: 400, height: 500 },
+  ],
+};
+
+test("storefront navigation and GET search retain links and section indication", () => {
+  const markup = withPath(SiteHeader, { storeName: "Fixture store" }, "/products/fixture-bag");
+  assert.match(markup, /Fixture store/);
+  assert.match(markup, /action="\/products" method="get"/);
+  assert.match(markup, /name="q"/);
+  assert.match(markup, /aria-current="location"/);
+  for (const path of ["/", "/categories", "/products"]) assert.ok(markup.includes('href="' + path + '"'));
+});
+
+test("public category and product cards use actual names, routes and prices", () => {
+  assert.match(render(CategoryTiles, { categories: [{ slug: "bags", name: "Bags", description: "Bag collection" }], showDescriptions: true }), /Bag collection/);
+  const card = render(ProductGrid, { products: [product] });
+  assert.match(card, /href="\/products\/fixture-bag"/);
+  assert.match(card, /20,000/);
+  assert.match(card, /TZS/);
+  assert.match(card, /Available/);
+  assert.match(render(ProductGrid, { products: [{ ...product, images: [], availability: "SOLD_OUT" }] }), /Sold out/);
+});
+
+test("gallery renders variant selector, image state and sold-out fallback", () => {
+  const markup = render(ProductDetail, { product });
+  assert.match(markup, /Photo 1 of 2/);
+  assert.match(markup, /aria-pressed="true"/);
+  assert.match(markup, /href="\/full"/);
+  assert.match(markup, /Brown/);
+  assert.match(markup, /20,000/);
+  const empty = render(ProductDetail, { product: { ...product, images: [], availability: "SOLD_OUT" } });
+  assert.match(empty, /No photo available/);
+  assert.match(empty, /Sold out/);
+});
+
+test("contact controls follow settings and public/private submissions remain distinct", () => {
+  const props = { name: "Fixture store", description: "", phone: "+255712345678", whatsapp: "+255712345678" };
+  const footer = render(SiteFooter, props);
+  assert.match(footer, /https:\/\/wa.me\/255712345678/);
+  assert.match(footer, /tel:\+255712345678/);
+  assert.doesNotMatch(render(SiteFooter, { ...props, phone: "", whatsapp: "" }), /wa.me|Chat on WhatsApp/);
+  const contact = { productSlug: product.slug, phone: "", title: product.name, url: "https://example.test/products/fixture-bag" };
+  assert.doesNotMatch(render(ProductContact, contact), /tel:/);
+  assert.match(render(ProductContact, { ...contact, phone: props.phone }), /tel:\+255712345678/);
+  const inquiry = render(GuestSubmission, { productSlug: product.slug, kind: "INQUIRY" });
+  const comment = render(GuestSubmission, { productSlug: product.slug, kind: "COMMENT" });
+  for (const markup of [inquiry, comment]) {
+    for (const name of ["privateName", "phone", "message", "website"]) assert.ok(markup.includes('name="' + name + '"'));
+  }
+  assert.doesNotMatch(inquiry, /name="displayName"/);
+  assert.match(comment, /name="displayName"/);
+});
+
+test("owner sign-in and active navigation preserve the existing owner-only contract", () => {
+  const login = render(OwnerSignIn, {});
+  assert.match(login, /name="email"/);
+  assert.match(login, /type="password"/);
+  assert.match(login, /name="password"/);
+  assert.match(login, /aria-label="Show password"/);
+  assert.doesNotMatch(login, /register|Google|Apple/);
+  assert.match(render(SignOut, {}), /Sign out/);
+  const nav = withPath(OwnerNavigation, {}, "/admin/products/fixture/edit");
+  assert.match(nav, /aria-current="location"/);
+  for (const path of ["products", "categories", "comments", "inquiries", "analytics", "settings"]) assert.ok(nav.includes("/admin/" + path));
+  assert.match(withPath(OwnerNavigation, {}, "/admin"), /aria-current="page"/);
+});
+
+test("admin confirmation and photo upload forms retain field contracts", () => {
+  assert.match(render(AdminHeading, { title: "Edit product", back: { href: "/admin/products", label: "Back to products" } }), /href="\/admin\/products"/);
+  assert.match(render(StatusBadge, { tone: "success", children: "Published" }), /text-success/);
+  assert.match(render(EmptyPanel, { title: "No products yet" }), /No products yet/);
+  const form = render(CatalogForm, {
+    action: async () => ({}), variant: "destructive", button: "Remove photo",
+    children: el(CheckField, { name: "confirm", required: true }, "Confirm removal"),
+  });
+  assert.match(form, /bg-destructive/);
+  assert.match(form, /name="confirm"/);
+  assert.match(form, /required/);
+  const photo = (imageId) => renderToStaticMarkup(el(AppRouterContext.Provider, { value: {} }, el(PhotoUpload, { productId: "fixture", imageId })));
+  for (const name of ["productId", "photo", "alt"]) assert.ok(photo().includes('name="' + name + '"'));
+  assert.match(photo("fixture-image"), /name="imageId"/);
+  assert.doesNotMatch(photo("fixture-image"), /name="alt"/);
+});

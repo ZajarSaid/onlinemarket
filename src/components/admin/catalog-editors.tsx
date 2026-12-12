@@ -43,12 +43,12 @@ export function VariantEditor({ productId, variant }: { productId: string; varia
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="Colour" name="colourLabel" required maxLength={50} defaultValue={variant?.colourLabel} />
         <TextField label="Size (optional)" name="sizeLabel" maxLength={30} defaultValue={variant?.sizeLabel ?? ""} />
-        <TextField label="Swatch hex (optional)" name="colourHex" placeholder="#254b3b" maxLength={7} defaultValue={variant?.colourHex ?? ""} />
+        <TextField label="Swatch hex (optional)" name="colourHex" placeholder="#6B3E2E" maxLength={7} defaultValue={variant?.colourHex ?? ""} />
         <TextField label="Price override (TZS, optional)" name="priceOverride" inputMode="decimal" defaultValue={variant?.priceOverride ?? ""} />
         <Availability value={variant?.availability} />
       </div>
     </CatalogForm>
-    {variant && <CatalogForm action={removeVariant.bind(null, productId, variant.id)} button="Remove variant">
+    {variant && <CatalogForm action={removeVariant.bind(null, productId, variant.id)} button="Remove variant" variant="destructive" className="space-y-3 border-t border-border pt-3">
       <CheckField name="confirm" required>Confirm removal of {variant.colourLabel}{variant.sizeLabel ? " / " + variant.sizeLabel : ""}</CheckField>
     </CatalogForm>}
   </div>;

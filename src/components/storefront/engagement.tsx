@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { StoreIcon } from "./store-icon";
 
 type Event =
   | { type: "PRODUCT_VIEW" | "PHONE_CLICK" | "SHARE"; productSlug: string }
@@ -51,9 +52,9 @@ export function ProductContact({ productSlug, phone, title, url }: { productSlug
   return <div className="space-y-2">
     <div className="flex flex-wrap items-center gap-3">
       {phone && <a href={"tel:" + phone} onClick={() => track({ type: "PHONE_CLICK", productSlug })}
-        className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground pointer-fine:hover:bg-primary-hover">Call store</a>}
-      <Button variant="outline" onClick={share}>Share product</Button>
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"><StoreIcon name="phone" className="size-4" /> Call store</a>}
+      <Button variant="outline" onClick={share}><StoreIcon name="share" className="size-4" /> Share product</Button>
     </div>
-    {status && <p role="status" className="text-sm text-muted-foreground">{status}</p>}
+    {status && <p role="status" className="rounded-md bg-muted p-3 text-sm text-muted-foreground">{status}</p>}
   </div>;
 }

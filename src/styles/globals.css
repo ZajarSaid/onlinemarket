@@ -2,25 +2,32 @@
 
 :root {
   color-scheme: light;
-  --background: #faf8f4;
-  --surface: #ffffff;
-  --foreground: #22211f;
-  --muted: #f1ede6;
-  --muted-foreground: #595550;
-  --primary: #254b3b;
-  --primary-foreground: #ffffff;
-  --primary-hover: #193b2d;
-  --border: #ddd8d0;
-  --input: #817a71;
-  --ring: #245b9b;
-  --success: #216044;
-  --warning: #805014;
-  --destructive: #992e35;
+  --background: #FBFAF9;
+  --surface: #F8F6F4;
+  --surface-raised: #FFFFFF;
+  --foreground: #292524;
+  --muted: #EFE9E5;
+  --muted-foreground: #4B4B4B;
+  --decorative-muted: #9CA3AF;
+  --primary: #6B3E2E;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #4E2D20;
+  --primary-soft: #D7B7A8;
+  --border: #E7E5E4;
+  --input: #6B625D;
+  --ring: #6B3E2E;
+  --success: #166534;
+  --warning: #92400E;
+  --destructive: #B91C1C;
+  --whatsapp: #15803D;
+  --whatsapp-hover: #166534;
+  --dot-color: color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-card: var(--surface);
+  --color-raised: var(--surface-raised);
   --color-card-foreground: var(--foreground);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
@@ -28,24 +35,39 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-destructive: var(--destructive);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-hover: var(--whatsapp-hover);
   --font-sans: "Inter Variable", system-ui, sans-serif;
-  --font-display: "Instrument Serif", Georgia, serif;
-  --text-display: clamp(2.5rem, 1.7rem + 4vw, 4rem);
-  --text-display--line-height: 1.04;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
+  --font-display: "Inter Variable", system-ui, sans-serif;
+  --text-display: clamp(2rem, 1.6rem + 2vw, 3rem);
+  --text-display--line-height: 1.1;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --shadow-card: 0 1px 2px rgb(41 37 36 / 0.06), 0 4px 12px rgb(41 37 36 / 0.04);
+}
+
+@utility dotted-canvas {
+  background-color: var(--background);
+  background-image: radial-gradient(circle, var(--dot-color) 0.7px, transparent 1px);
+  background-size: 14px 14px;
 }
 
 @layer base {
+  html:has(.whatsapp-contact) {
+    scroll-padding-block-end: calc(5rem + env(safe-area-inset-bottom));
+  }
+
   body {
-    @apply min-h-dvh bg-background font-sans text-foreground;
+    @apply min-h-dvh bg-background font-sans text-foreground antialiased;
     line-height: 1.5;
   }
 
@@ -56,10 +78,16 @@
 
   h1, h2, h3 {
     text-wrap: balance;
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
 }
 
 @layer components {
+  .surface-card {
+    @apply rounded-xl border border-transparent bg-card shadow-card;
+  }
+
   .page-container {
     inline-size: min(100%, 80rem);
     margin-inline: auto;
@@ -72,13 +100,17 @@
 }
 
 @layer components {
+  .storefront-hero {
+    background: linear-gradient(120deg, var(--surface) 0%, var(--muted) 68%, color-mix(in srgb, var(--primary-soft) 52%, var(--surface)) 100%);
+  }
+
   .storefront-nav-link {
-    @apply relative inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-muted-foreground;
+    @apply relative inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-muted-foreground;
   }
 
   .storefront-nav-link::after {
     content: "";
-    @apply pointer-events-none absolute inset-x-4 bottom-2 h-px origin-left scale-x-0 bg-current;
+    @apply pointer-events-none absolute inset-x-3 bottom-2 h-px origin-left scale-x-0 bg-current;
   }
 
   .storefront-nav-link[data-active="true"],
@@ -121,5 +153,35 @@
 
   .storefront-footer :focus-visible {
     outline-color: var(--primary-foreground);
+  }
+
+  .storefront-footer .whatsapp-contact:focus-visible {
+    outline-color: var(--ring);
+    box-shadow: 0 0 0 2px var(--primary-foreground);
+  }
+}
+
+@layer components {
+  .analytics-meter {
+    appearance: none;
+    background: var(--muted);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .analytics-meter::-webkit-meter-bar {
+    background: var(--muted);
+    border: none;
+    border-radius: 999px;
+  }
+
+  .analytics-meter::-webkit-meter-optimum-value {
+    background: var(--primary);
+    border-radius: 999px;
+  }
+
+  .analytics-meter::-moz-meter-bar {
+    background: var(--primary);
+    border-radius: 999px;
   }
 }
