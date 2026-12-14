@@ -15,7 +15,6 @@ import { OwnerNavigation } from "../src/components/admin/owner-navigation.tsx";
 import { OwnerSignIn } from "../src/components/admin/owner-sign-in.tsx";
 import { SignOut } from "../src/components/admin/sign-out.tsx";
 import { CatalogForm } from "../src/components/admin/catalog-form.tsx";
-import { CheckField } from "../src/components/admin/fields.tsx";
 import { PhotoUpload } from "../src/components/admin/photo-upload.tsx";
 import { AdminHeading, StatusBadge, EmptyPanel } from "../src/components/admin/presentation.tsx";
 
@@ -101,11 +100,14 @@ test("admin confirmation and photo upload forms retain field contracts", () => {
   assert.match(render(EmptyPanel, { title: "No products yet" }), /No products yet/);
   const form = render(CatalogForm, {
     action: async () => ({}), variant: "destructive", button: "Remove photo",
-    children: el(CheckField, { name: "confirm", required: true }, "Confirm removal"),
+    confirmation: "Photo 1 will be removed.",
   });
   assert.match(form, /bg-destructive/);
-  assert.match(form, /name="confirm"/);
-  assert.match(form, /required/);
+  assert.match(form, /aria-haspopup="dialog"/);
+  assert.match(form, /<dialog[^>]+aria-labelledby=[^>]+aria-describedby=/);
+  assert.match(form, /Photo 1 will be removed. This cannot be undone/);
+  assert.match(form, /Cancel.*Remove photo/);
+  assert.doesNotMatch(form, /name="confirm"/);
   const photo = (imageId) => renderToStaticMarkup(el(AppRouterContext.Provider, { value: {} }, el(PhotoUpload, { productId: "fixture", imageId })));
   for (const name of ["productId", "photo", "alt"]) assert.ok(photo().includes('name="' + name + '"'));
   assert.match(photo("fixture-image"), /name="imageId"/);

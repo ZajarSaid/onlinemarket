@@ -22,7 +22,7 @@ export default async function EditCategoryPage({ params }: { params: Promise<{ i
         <p className="text-sm text-muted-foreground">Move all products, including drafts and archived products, to another category before deleting this one.</p>
       ) : (
         <CatalogForm action={deleteCategory.bind(null, category.id)} button="Delete category" variant="destructive"
-          confirmation={`Permanently delete “${category.name}” and all its analytics history?`}>
+          confirmation={`"${category.name}" and its analytics history will be deleted.`}>
           <p className="text-sm text-muted-foreground">This permanently deletes the category and its analytics history. Hide it instead to keep the history.</p>
         </CatalogForm>
       )}

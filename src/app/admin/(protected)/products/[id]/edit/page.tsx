@@ -5,7 +5,7 @@ import { requireOwner } from "@/server/auth/require-owner";
 import { getDatabase } from "@/server/db/client";
 import { ProductEditor, VariantEditor } from "@/components/admin/catalog-editors";
 import { CatalogForm } from "@/components/admin/catalog-form";
-import { CheckField, SelectField, TextField } from "@/components/admin/fields";
+import { SelectField, TextField } from "@/components/admin/fields";
 import { PhotoUpload } from "@/components/admin/photo-upload";
 import { deleteProduct, savePublication, saveImage, removeImage, setCoverPhoto } from "@/modules/catalog/actions";
 import { identifier } from "@/modules/catalog/validation";
@@ -68,9 +68,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-md text-sm font-semibold">Replace photo<StoreIcon name="chevron" className="size-4 group-open:rotate-180" /></summary>
               <PhotoUpload productId={product.id} imageId={image.id} />
             </details>
-            <CatalogForm action={removeImage.bind(null, product.id, image.id)} button="Remove photo" variant="destructive" className="space-y-3 border-t border-border pt-3">
-              <CheckField name="confirm" required>Confirm photo removal</CheckField>
-            </CatalogForm>
+            <CatalogForm action={removeImage.bind(null, product.id, image.id)} button="Remove photo" variant="destructive" className="space-y-3 border-t border-border pt-3" confirmation={`Photo ${index + 1} will be removed from "${product.name}".`} />
           </div>;
         })}
       </div>
@@ -92,10 +90,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-md font-semibold text-destructive">Delete product<StoreIcon name="chevron" className="size-5 group-open:rotate-180" /></summary>
       {hasSubmissions ? <p className="text-sm text-muted-foreground">
         This product has saved inquiries or comments. Choose Archived under Publication to remove it from the storefront and keep those messages.
-      </p> : <CatalogForm action={deleteProduct.bind(null, product.id)} button="Delete permanently" variant="destructive">
-        <p className="text-sm text-muted-foreground">This permanently deletes the product, its photos, variants and any analytics linked to it.</p>
-        <CheckField name="confirm" required>Confirm permanent deletion</CheckField>
-      </CatalogForm>}
+      </p> : <CatalogForm action={deleteProduct.bind(null, product.id)} button="Delete product" variant="destructive"
+        confirmation={`"${product.name}" will be deleted along with its photos, variants and analytics.`} />}
     </details>
   </div>;
 }

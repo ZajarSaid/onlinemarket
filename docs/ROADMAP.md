@@ -60,3 +60,7 @@ Local media, guest submissions, moderation and aggregate analytics are implement
 ## Owner workspace follow-up
 
 Keep desktop navigation visible and mobile navigation in flow. Use catalog variant rules for stock badges and existing private review actions for resolving and reopening inquiries. Require explicit confirmation for inbox deletion. Only owners may delete empty categories. Remove linked analytics and audit the deletion atomically using existing Prisma relations. Reject linked products and preserve private messages. No schema or dependency changes.
+
+### Deletion confirmation
+
+Use one native modal in the shared owner form for products, photos, variants, categories, comments and inquiries. Keep the server confirmation contract and existing safeguards. Cancel and Escape must leave data untouched. Check accessible names, narrow screens, reduced motion and pending actions. No new dependencies.

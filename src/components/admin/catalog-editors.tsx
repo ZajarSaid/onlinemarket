@@ -48,8 +48,7 @@ export function VariantEditor({ productId, variant }: { productId: string; varia
         <Availability value={variant?.availability} />
       </div>
     </CatalogForm>
-    {variant && <CatalogForm action={removeVariant.bind(null, productId, variant.id)} button="Remove variant" variant="destructive" className="space-y-3 border-t border-border pt-3">
-      <CheckField name="confirm" required>Confirm removal of {variant.colourLabel}{variant.sizeLabel ? " / " + variant.sizeLabel : ""}</CheckField>
-    </CatalogForm>}
+    {variant && <CatalogForm action={removeVariant.bind(null, productId, variant.id)} button="Remove variant" variant="destructive" className="space-y-3 border-t border-border pt-3"
+      confirmation={`The ${[variant.colourLabel, variant.sizeLabel].filter(Boolean).join(" / ")} variant will be removed from this product.`} />}
   </div>;
 }

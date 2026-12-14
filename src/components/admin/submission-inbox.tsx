@@ -62,7 +62,7 @@ export async function SubmissionInbox({ kind, query }: { kind: "COMMENT" | "INQU
                 <TextAreaField name="reply" label="Public owner reply (optional)" maxLength={1000} defaultValue={item.reply?.message ?? ""} />
               </>}
             </CatalogForm>
-            <CatalogForm action={deleteSubmission.bind(null, item.id)} button={isComment ? "Delete comment" : "Delete inquiry"} confirmation={isComment ? "Permanently delete this comment and any reply?" : "Permanently delete this inquiry and its contact details?"} variant="destructive" className="space-y-3 border-t border-border pt-3" />
+            <CatalogForm action={deleteSubmission.bind(null, item.id)} button={isComment ? "Delete comment" : "Delete inquiry"} confirmation={isComment ? "This comment and any reply will be deleted." : "This inquiry and its contact details will be deleted."} variant="destructive" className="space-y-3 border-t border-border pt-3" />
           </div>
         </details>
       </li>)}
