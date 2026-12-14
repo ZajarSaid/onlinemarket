@@ -8,7 +8,7 @@ import { z } from "zod";
 import { requireOwner } from "@/server/auth/require-owner";
 import { getDatabase } from "@/server/db/client";
 import { audit, CatalogError, imageOrder, lockProduct, SETTINGS_ID } from "./store";
-import { categoryFields, filterKey, identifier, productFields, productSlug, publication, settingsFields, variantFields, imageFields } from "./validation";
+import { categoryFields, filterKey, identifier, productFields, productSlug, publication, settingsFields, variantFields } from "./validation";
 
 type Result = { error?: string; success?: string };
 
@@ -21,7 +21,7 @@ async function change(work: (actor: string) => Promise<string | void>): Promise<
     if (error instanceof CatalogError) return { error: error.message };
     if (error instanceof z.ZodError) return { error: error.issues[0]?.message ?? "Check the form values." };
     if (error && typeof error === "object" && "code" in error) {
-      if (error.code === "P2002") return { error: "That URL slug or colour and size combination already exists." };
+      if (error.code === "P2002") return { error: "That name or combination of colour and size is already in use." };
       if (error.code === "P2003") return { error: "This record is still in use or its category no longer exists." };
       if (error.code === "P2025") return { error: "This record no longer exists." };
     }
@@ -38,12 +38,18 @@ export async function saveCategory(id: string | null, _state: Result, form: Form
   return change(async (actor) => {
     const data = categoryFields.parse({ ...Object.fromEntries(form), isVisible: form.has("isVisible") });
     const category = await getDatabase().$transaction(async (tx) => {
+      let row;
       if (id) {
-        const key = identifier.parse(id);
-        const current = await tx.category.findUniqueOrThrow({ where: { id: key }, select: { slug: true } });
-        if (current.slug !== data.slug) throw new CatalogError("Category URLs stay fixed after creation.");
+        row = await tx.category.update({ where: { id: identifier.parse(id) }, data });
+      } else {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('catalog.category.slug'))`;
+        let sequence = 1;
+        let slug = productSlug(data.name, sequence, "category");
+        while (await tx.category.findUnique({ where: { slug }, select: { id: true } })) {
+          slug = productSlug(data.name, ++sequence, "category");
+        }
+        row = await tx.category.create({ data: { ...data, slug } });
       }
-      const row = id ? await tx.category.update({ where: { id }, data }) : await tx.category.create({ data });
       await audit(tx, actor, id ? "category.updated" : "category.created", "category", row.id);
       return row;
     });
@@ -171,7 +177,6 @@ export async function saveVariant(productId: string, id: string | null, _state: 
     const data = {
       ...values,
       sizeLabel: values.sizeLabel || null,
-      colourHex: values.colourHex || null,
       priceOverride: values.priceOverride || null,
       colourKey: filterKey(values.colourLabel),
       sizeKey: filterKey(values.sizeLabel),
@@ -196,17 +201,6 @@ export async function removeVariant(productId: string, id: string, _state: Resul
       await lockProduct(tx, identifier.parse(productId));
       await tx.productVariant.delete({ where: { id: identifier.parse(id), productId } });
       await audit(tx, actor, "variant.removed", "variant", id, { productId });
-    });
-  });
-}
-
-export async function saveImage(productId: string, id: string, _state: Result, form: FormData) {
-  return change(async (actor) => {
-    const data = imageFields.parse(Object.fromEntries(form));
-    await getDatabase().$transaction(async (tx) => {
-      await lockProduct(tx, identifier.parse(productId));
-      await tx.productImage.update({ where: { id: identifier.parse(id), productId }, data });
-      await audit(tx, actor, "image.updated", "image", id, { productId });
     });
   });
 }

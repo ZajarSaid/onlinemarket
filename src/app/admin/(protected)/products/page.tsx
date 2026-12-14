@@ -1,3 +1,5 @@
+import { imageOrder } from "@/modules/catalog/store";
+import { photoUrl } from "@/server/images/cloudinary";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { AdminHeading, EmptyPanel, StatusBadge } from "@/components/admin/presentation";
@@ -10,7 +12,9 @@ export default async function ProductsPage() {
   await requireOwner();
   const products = await getDatabase().product.findMany({
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-    include: { variants: { select: { availability: true } }, category: { select: { name: true } } },
+    include: {
+      images: { orderBy: imageOrder, take: 1, select: { publicId: true, version: true, url: true } },
+      variants: { select: { availability: true } }, category: { select: { name: true } } },
   });
   const add = <ButtonLink><Link href="/admin/products/new"><StoreIcon name="plus" className="size-4" /> New product</Link></ButtonLink>;
   return <div className="space-y-6">
@@ -20,10 +24,9 @@ export default async function ProductsPage() {
         <h2 className="mb-4 text-sm font-semibold text-muted-foreground">{products.length} {products.length === 1 ? "product" : "products"}</h2>
         <ul className="divide-y divide-border">
           {products.map((product) => {
+            const thumbnail = product.images[0] && photoUrl(product.images[0], 160);
             const available = isAvailable(product);
-            return <li key={product.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-4">
-              <div className="flex min-w-0 items-start gap-3">
-                <span className="hidden size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary sm:flex"><StoreIcon name="bag" className="size-5" /></span>
+            return <li key={product.id} className="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-4">
                 <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
                   <h3 className="font-semibold">{product.name}</h3>
                   <p className="text-sm text-muted-foreground">{product.category.name}</p>
@@ -33,8 +36,11 @@ export default async function ProductsPage() {
                     <StatusBadge tone={product.publicationState === "PUBLISHED" ? "success" : product.publicationState === "DRAFT" ? "warning" : "neutral"}>{product.publicationState.charAt(0) + product.publicationState.slice(1).toLowerCase()}</StatusBadge>
                   </div>
                 </div>
+              <div className="flex h-20 w-16 items-center justify-center overflow-hidden rounded-lg bg-muted text-primary">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {thumbnail ? <img src={thumbnail} alt="" loading="lazy" width={64} height={80} className="size-full object-cover" /> : <StoreIcon name="bag" className="size-6" />}
               </div>
-              <ButtonLink variant="outline"><Link href={"/admin/products/" + product.id + "/edit"}>Edit <span className="sr-only">{product.name}</span></Link></ButtonLink>
+              <ButtonLink className="col-span-2 sm:col-span-1" variant="outline"><Link href={"/admin/products/" + product.id + "/edit"}>View <span className="sr-only">{product.name}</span></Link></ButtonLink>
             </li>;
           })}
         </ul>

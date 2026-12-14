@@ -10,7 +10,6 @@ const sortOrder = z.coerce.number().int().min(0).max(9999);
 
 export const categoryFields = z.object({
   name: z.string().trim().min(1).max(100),
-  slug: slugField,
   description: z.string().trim().max(500),
   sortOrder,
   isVisible: z.boolean(),
@@ -24,24 +23,20 @@ export const productFields = z.object({
   availability: stock,
 });
 
-export function productSlug(name: string, sequence = 1) {
+export function productSlug(name: string, sequence = 1, fallback = "product") {
   const suffix = sequence === 1 ? "" : `-${sequence}`;
   const base = name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return (base.slice(0, 80 - suffix.length).replace(/-$/, "") || "product") + suffix;
+  return (base.slice(0, 80 - suffix.length).replace(/-$/, "") || fallback) + suffix;
 }
 
 export const variantFields = z.object({
   colourLabel: z.string().trim().min(1).max(50),
   sizeLabel: z.string().trim().max(30),
-  colourHex: z.union([z.literal(""), z.string().regex(/^#[0-9a-f]{6}$/i)]),
   priceOverride: z.union([z.literal(""), price]),
   availability: stock,
 });
 
-export const imageFields = z.object({
-  alt: z.string().trim().min(1).max(200),
-});
 
 const phone = z.string().trim().regex(/^(?:\+[1-9]\d{7,14})?$/, "Use an international phone number such as +255712345678.");
 export const settingsFields = z.object({

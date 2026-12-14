@@ -68,3 +68,6 @@ Use one native modal in the shared owner form for products, photos, variants, ca
 ### Sticky owner header
 
 Keep the protected layout header above scrolling content, aligned with the desktop sidebar. Reserve space for focused controls and keep mobile account actions compact. No changes to authentication or dependencies.
+
+### Owner catalog simplification
+Category and variant actions and photo uploads must accept simplified forms, preserve owner checks and existing category links, and require no migration. Show the first ordered photo before View at mobile and desktop widths using existing media delivery.

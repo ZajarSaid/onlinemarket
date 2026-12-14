@@ -5,9 +5,9 @@ import { requireOwner } from "@/server/auth/require-owner";
 import { getDatabase } from "@/server/db/client";
 import { ProductEditor, VariantEditor } from "@/components/admin/catalog-editors";
 import { CatalogForm } from "@/components/admin/catalog-form";
-import { SelectField, TextField } from "@/components/admin/fields";
+import { SelectField } from "@/components/admin/fields";
 import { PhotoUpload } from "@/components/admin/photo-upload";
-import { deleteProduct, savePublication, saveImage, removeImage, setCoverPhoto } from "@/modules/catalog/actions";
+import { deleteProduct, savePublication, removeImage, setCoverPhoto } from "@/modules/catalog/actions";
 import { identifier } from "@/modules/catalog/validation";
 import { imageOrder } from "@/modules/catalog/store";
 import { photoUrl } from "@/server/images/cloudinary";
@@ -61,9 +61,6 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
             {src && <img src={src} alt={image.alt} width={180} height={225} className="aspect-[4/5] w-36 max-w-full rounded-lg bg-muted object-cover outline outline-black/10 -outline-offset-1" />}
             <StatusBadge tone={index === 0 ? "success" : "neutral"}>{index === 0 ? "Cover photo" : "Product photo"}</StatusBadge>
             {index !== 0 && <CatalogForm action={setCoverPhoto.bind(null, product.id, image.id)} button="Set as cover" variant="outline" />}
-            <CatalogForm action={saveImage.bind(null, product.id, image.id)} button="Save image description" variant="outline">
-              <TextField label="Image description" name="alt" required maxLength={200} defaultValue={image.alt} />
-            </CatalogForm>
             <details className="group space-y-3 border-t border-border pt-3">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-md text-sm font-semibold">Replace photo<StoreIcon name="chevron" className="size-4 group-open:rotate-180" /></summary>
               <PhotoUpload productId={product.id} imageId={image.id} />

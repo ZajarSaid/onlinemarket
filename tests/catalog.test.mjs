@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isAvailable, matchesOptions, priceRange, variantIsAvailable } from "../src/modules/catalog/rules.ts";
 import { browseParams, publicProductWhere } from "../src/modules/catalog/public.ts";
-import { productFields, productSlug, slugField, variantFields } from "../src/modules/catalog/validation.ts";
+import { categoryFields, productFields, productSlug, slugField, variantFields } from "../src/modules/catalog/validation.ts";
 import { getOwnerSession } from "../src/server/auth/owner.ts";
 import { POST as upload } from "../src/app/api/admin/product-images/route.ts";
 
@@ -46,7 +46,7 @@ test("public queries require a published product and a visible category", () => 
   });
 });
 
-test("catalog inputs reject invalid prices, slugs and non-raster swatch values", () => {
+test("catalog inputs validate prices and ignore owner-supplied slugs and swatches", () => {
   const valid = {
     name: "Canvas bag", categoryId: "d2123a37-1a0a-4a20-84a4-dc802adf1501",
     description: "Canvas bag", availability: "AVAILABLE", basePrice: "25000.50",
@@ -57,7 +57,13 @@ test("catalog inputs reject invalid prices, slugs and non-raster swatch values",
   }
   assert.equal(slugField.safeParse("../private").success, false);
   assert.deepEqual(productFields.parse({ ...valid, slug: "../private" }), productFields.parse(valid));
-  assert.equal(variantFields.safeParse({ colourLabel: "Blue", sizeLabel: "", colourHex: "url(a)", priceOverride: "", availability: "AVAILABLE" }).success, false);
+  const variant = { colourLabel: "Blue", sizeLabel: "", priceOverride: "", availability: "AVAILABLE" };
+  assert.deepEqual(variantFields.parse(variant), variant);
+  assert.deepEqual(variantFields.parse({ ...variant, colourHex: "url(a)" }), variant);
+  const category = { name: "Bags", description: "", sortOrder: 0, isVisible: true };
+  assert.deepEqual(categoryFields.parse(category), category);
+  assert.deepEqual(categoryFields.parse({ ...category, slug: "../private" }), category);
+  assert.equal(productSlug("!!!", 2, "category"), "category-2");
 });
 
 test("product slugs normalize names and fit the URL limit with duplicate suffixes", () => {

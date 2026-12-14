@@ -2,14 +2,13 @@ import { CatalogForm } from "./catalog-form";
 import { CheckField, SelectField, TextAreaField, TextField } from "./fields";
 import { saveCategory, saveProduct, saveVariant, removeVariant } from "@/modules/catalog/actions";
 
-type Category = { id: string; name: string; slug: string; description: string; sortOrder: number; isVisible: boolean };
+type Category = { id: string; name: string; description: string; sortOrder: number; isVisible: boolean };
 type Product = { id: string; name: string; description: string; categoryId: string; basePrice: string; availability: string };
-type Variant = { id: string; colourLabel: string; sizeLabel: string | null; colourHex: string | null; priceOverride: string | null; availability: string };
+type Variant = { id: string; colourLabel: string; sizeLabel: string | null; priceOverride: string | null; availability: string };
 
 export function CategoryEditor({ category }: { category?: Category }) {
   return <CatalogForm action={saveCategory.bind(null, category?.id ?? null)} button={category ? "Save category" : "Create category"}>
     <TextField label="Category name" name="name" required maxLength={100} defaultValue={category?.name} />
-    <TextField label="URL slug" name="slug" required maxLength={80} placeholder="e.g. shoulder-bags" readOnly={!!category} defaultValue={category?.slug} />
     <TextAreaField label="Description" name="description" maxLength={500} defaultValue={category?.description} />
     <TextField label="Sort order" name="sortOrder" type="number" min={0} max={9999} required defaultValue={category?.sortOrder ?? 0} />
     <CheckField name="isVisible" defaultChecked={category?.isVisible ?? true}>Show this category in the storefront</CheckField>
@@ -43,7 +42,6 @@ export function VariantEditor({ productId, variant }: { productId: string; varia
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="Colour" name="colourLabel" required maxLength={50} defaultValue={variant?.colourLabel} />
         <TextField label="Size (optional)" name="sizeLabel" maxLength={30} defaultValue={variant?.sizeLabel ?? ""} />
-        <TextField label="Swatch hex (optional)" name="colourHex" placeholder="#6B3E2E" maxLength={7} defaultValue={variant?.colourHex ?? ""} />
         <TextField label="Price override (TZS, optional)" name="priceOverride" inputMode="decimal" defaultValue={variant?.priceOverride ?? ""} />
         <Availability value={variant?.availability} />
       </div>

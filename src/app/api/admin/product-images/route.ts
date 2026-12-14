@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getOwnerSession } from "@/server/auth/owner";
 import { getDatabase } from "@/server/db/client";
 import { audit, CatalogError, lockProduct } from "@/modules/catalog/store";
-import { identifier, imageFields } from "@/modules/catalog/validation";
+import { identifier } from "@/modules/catalog/validation";
 import { CloudinaryConfigurationError, newPhotoId, uploadPhoto } from "@/server/images/cloudinary";
 
 export const runtime = "nodejs";
@@ -61,10 +61,9 @@ export async function POST(request: Request) {
   const productId = identifier.safeParse(form.get("productId"));
   const replacing = form.has("imageId");
   const imageId = identifier.safeParse(form.get("imageId"));
-  const fields = imageFields.safeParse(Object.fromEntries(form));
   const photo = form.get("photo");
-  if (!productId.success || (replacing ? !imageId.success : !fields.success)) {
-    return reply(400, "Choose a valid product photo and enter alternative text for new photos.");
+  if (!productId.success || (replacing && !imageId.success)) {
+    return reply(400, "Choose a valid product photo.");
   }
   if (!(photo instanceof File) || !photo.size || photo.size > maxPhotoBytes || !["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
     return reply(400, "Choose a JPG, PNG or WebP image under 3 MB.");
@@ -110,9 +109,9 @@ export async function POST(request: Request) {
         if (photos._count >= 8) {
           throw new CatalogError("A product can have up to eight images.");
         }
-        if (!fields.success) throw new CatalogError("Enter alternative text for the new photo.");
+        const product = await tx.product.findUniqueOrThrow({ where: { id }, select: { name: true } });
         const sortOrder = (photos._max.sortOrder ?? -1) + 1;
-        const image = await tx.productImage.create({ data: { ...uploaded, ...fields.data, productId: id, sortOrder } });
+        const image = await tx.productImage.create({ data: { ...uploaded, alt: product.name, productId: id, sortOrder } });
         await audit(tx, owner.id, "image.added", "image", image.id, { productId: id });
       }
     });
