@@ -64,3 +64,7 @@ Keep desktop navigation visible and mobile navigation in flow. Use catalog varia
 ### Deletion confirmation
 
 Use one native modal in the shared owner form for products, photos, variants, categories, comments and inquiries. Keep the server confirmation contract and existing safeguards. Cancel and Escape must leave data untouched. Check accessible names, narrow screens, reduced motion and pending actions. No new dependencies.
+
+### Sticky owner header
+
+Keep the protected layout header above scrolling content, aligned with the desktop sidebar. Reserve space for focused controls and keep mobile account actions compact. No changes to authentication or dependencies.

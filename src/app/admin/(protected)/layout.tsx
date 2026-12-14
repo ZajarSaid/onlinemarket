@@ -22,18 +22,20 @@ export default async function OwnerLayout({ children }: { children: ReactNode })
         <Link href="/" className="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-primary hover:bg-muted"><StoreIcon name="arrow" className="size-5 shrink-0" />View storefront</Link>
       </div>
     </aside>
-    <div className="min-w-0 space-y-5">
-      <header className="surface-card flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4">
-        <p className="text-sm font-semibold text-muted-foreground">Owner workspace</p>
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-primary"><StoreIcon name="user" className="size-5" /></span>
-            <div className="min-w-0"><p className="text-sm font-semibold [overflow-wrap:anywhere]">{owner.name}</p><p className="text-xs text-muted-foreground">Store owner</p></div>
+    <div className="min-w-0">
+      <header className="owner-header sticky top-0 z-30 -mt-3 bg-background pt-3 pb-3 sm:-mt-5 sm:pt-5 lg:-mt-6 lg:pt-6">
+        <div className="surface-card flex items-center justify-between gap-3 p-3 sm:p-4">
+          <p className="hidden shrink-0 text-sm font-semibold text-muted-foreground md:block">Owner workspace</p>
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-2 md:justify-end md:gap-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-primary"><StoreIcon name="user" className="size-5" /></span>
+              <div className="min-w-0"><p className="truncate text-sm font-semibold" title={owner.name}>{owner.name}</p><p className="text-xs text-muted-foreground">Store owner</p></div>
+            </div>
+            <SignOut />
           </div>
-          <SignOut />
         </div>
       </header>
-      <main id="main-content" tabIndex={-1} className="min-w-0 pb-8 [overflow-wrap:anywhere]">{children}</main>
+      <main id="main-content" tabIndex={-1} className="min-w-0 pt-2 pb-8 [overflow-wrap:anywhere]">{children}</main>
     </div>
   </div>;
 }

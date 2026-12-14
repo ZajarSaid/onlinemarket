@@ -200,3 +200,7 @@ html:has(.delete-dialog[open]) {
     to { opacity: 1; transform: none; }
   }
 }
+
+html:has(.owner-header) {
+  scroll-padding-block-start: 8rem;
+}
