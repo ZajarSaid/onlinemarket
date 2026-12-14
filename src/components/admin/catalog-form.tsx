@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 
 type Result = { error?: string; success?: string };
 
-export function CatalogForm({ action, button = "Save changes", variant = "default", children, className = "space-y-4" }: {
+export function CatalogForm({ action, button = "Save changes", variant = "default", children, confirmation, className = "space-y-4" }: {
   action: (state: Result, form: FormData) => Promise<Result>;
+  confirmation?: string;
   button?: string;
   variant?: "default" | "outline" | "secondary" | "destructive";
   children?: ReactNode;
@@ -18,6 +19,10 @@ export function CatalogForm({ action, button = "Save changes", variant = "defaul
       event.preventDefault();
       if (pending) return;
       const form = new FormData(event.currentTarget);
+      if (confirmation) {
+        if (!window.confirm(confirmation)) return;
+        form.set("confirm", "on");
+      }
       startTransition(() => dispatch(form));
     }}>
       {children}

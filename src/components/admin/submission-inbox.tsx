@@ -53,18 +53,16 @@ export async function SubmissionInbox({ kind, query }: { kind: "COMMENT" | "INQU
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md py-2 text-sm font-semibold"><span className="flex items-center gap-2"><StoreIcon name="lock" className="size-4 shrink-0 text-primary" />Private contact and actions</span><StoreIcon name="chevron" className="size-4 shrink-0 group-open:rotate-180" /></summary>
           <div className="max-w-xl space-y-4 border-t border-border pb-4 pt-4">
             <p className="rounded-md bg-muted p-3 text-sm [overflow-wrap:anywhere]">Private contact: {item.privateName} · {item.phone}</p>
-            <CatalogForm action={reviewSubmission.bind(null, item.id)} button="Save review">
-              <SelectField name="state" label="Status" defaultValue={item.state}>
+            <CatalogForm action={reviewSubmission.bind(null, item.id)} button={isComment ? "Save review" : item.state === "NEW" ? "Mark as resolved" : "Reopen inquiry"}>
+              {isComment ? <SelectField name="state" label="Status" defaultValue={item.state}>
                 {states.map((value) => <option key={value} value={value}>{labels[value]}</option>)}
-              </SelectField>
+              </SelectField> : <input type="hidden" name="state" value={item.state === "NEW" ? "RESOLVED" : "NEW"} />}
               {isComment && <>
                 <CheckField name="reviewedPublicText">I checked the comment for private contact details.</CheckField>
                 <TextAreaField name="reply" label="Public owner reply (optional)" maxLength={1000} defaultValue={item.reply?.message ?? ""} />
               </>}
             </CatalogForm>
-            <CatalogForm action={deleteSubmission.bind(null, item.id)} button="Remove submission" variant="destructive" className="space-y-3 border-t border-border pt-3">
-              <CheckField name="confirm" required>Confirm permanent removal</CheckField>
-            </CatalogForm>
+            <CatalogForm action={deleteSubmission.bind(null, item.id)} button={isComment ? "Delete comment" : "Delete inquiry"} confirmation={isComment ? "Permanently delete this comment and any reply?" : "Permanently delete this inquiry and its contact details?"} variant="destructive" className="space-y-3 border-t border-border pt-3" />
           </div>
         </details>
       </li>)}

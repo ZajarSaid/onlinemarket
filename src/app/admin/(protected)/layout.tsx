@@ -10,7 +10,7 @@ export const metadata = { title: { default: "Owner workspace", template: "%s | O
 export default async function OwnerLayout({ children }: { children: ReactNode }) {
   const owner = await requireOwner();
   return <div className="mx-auto grid min-h-dvh max-w-[96rem] items-start gap-4 p-3 sm:gap-5 sm:p-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-6 lg:p-6">
-    <aside className="surface-card min-w-0 space-y-5 p-3 sm:p-4">
+    <aside className="surface-card min-w-0 space-y-5 p-3 sm:p-4 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
       <Link href="/admin" className="flex min-h-11 items-center gap-2 rounded-md px-2 py-2 text-lg font-bold text-primary [overflow-wrap:anywhere]">
         <StoreIcon name="brand" className="size-7 shrink-0" /><span>OnlineMarket</span>
       </Link>

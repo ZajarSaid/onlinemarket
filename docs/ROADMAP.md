@@ -56,3 +56,7 @@ Owner catalog management and the guest storefront are implemented. See [catalog 
 ## Phases 6 through 8 implementation
 
 Local media, guest submissions, moderation and aggregate analytics are implemented under the approved MVP scope. See [engagement delivery](engagement-delivery.md) for setup, retention, deployment limits and smoke checks. The floating WhatsApp button and footer link use the public number in Store settings. Cloudinary uploads were subsequently integrated. See [Cloudinary product photos](cloudinary.md).
+
+## Owner workspace follow-up
+
+Keep desktop navigation visible and mobile navigation in flow. Use catalog variant rules for stock badges and existing private review actions for resolving and reopening inquiries. Require explicit confirmation for inbox deletion. Only owners may delete empty categories. Remove linked analytics and audit the deletion atomically using existing Prisma relations. Reject linked products and preserve private messages. No schema or dependency changes.

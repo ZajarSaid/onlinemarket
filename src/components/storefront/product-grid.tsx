@@ -25,7 +25,7 @@ export function ProductGrid({ products }: { products: PublicProduct[] }) {
             <h3 className="font-semibold leading-snug [overflow-wrap:anywhere] group-hover:underline underline-offset-4">{product.name}</h3>
             <p className="mt-auto font-bold tabular-nums [overflow-wrap:anywhere]">{price.min !== price.max && "From "}{formatPrice(price.min)}</p>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className={"text-xs font-medium " + (available ? "text-success" : "text-warning")}>{available ? "Available" : "Sold out"}</span>
+              <span className={"rounded-md bg-muted px-2 py-1 text-xs font-bold " + (available ? "text-success" : "text-warning")}>{available ? "Available" : "Sold out"}</span>
               <span aria-hidden="true" className="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-primary group-hover:bg-primary group-hover:text-primary-foreground motion-safe:transition-colors"><StoreIcon name="arrow" className="size-4" /></span>
             </div>
           </div>

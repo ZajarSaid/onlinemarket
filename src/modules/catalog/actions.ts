@@ -51,6 +51,22 @@ export async function saveCategory(id: string | null, _state: Result, form: Form
   });
 }
 
+export async function deleteCategory(id: string, _state: Result, form: FormData) {
+  return change(async (actor) => {
+    const categoryId = identifier.parse(id);
+    if (form.get("confirm") !== "on") throw new CatalogError("Confirm category deletion first.");
+    await getDatabase().$transaction(async (tx) => {
+      if (await tx.product.count({ where: { categoryId } })) {
+        throw new CatalogError("Move all products to another category before deleting this one.");
+      }
+      await tx.interactionEvent.deleteMany({ where: { categoryId } });
+      await tx.category.delete({ where: { id: categoryId } });
+      await audit(tx, actor, "category.deleted", "category", categoryId);
+    });
+    return "/admin/categories";
+  });
+}
+
 export async function saveProduct(id: string | null, _state: Result, form: FormData) {
   return change(async (actor) => {
     const data = productFields.parse(Object.fromEntries(form));

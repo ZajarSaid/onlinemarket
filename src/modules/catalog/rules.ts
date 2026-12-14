@@ -9,11 +9,11 @@ type Option = {
 
 type CatalogItem = { availability: Stock; basePrice: number; variants: Option[] };
 
-export function variantIsAvailable(product: CatalogItem, variant: Option) {
+export function variantIsAvailable(product: Pick<CatalogItem, "availability">, variant: Pick<Option, "availability">) {
   return product.availability === "AVAILABLE" && variant.availability === "AVAILABLE";
 }
 
-export function isAvailable(product: CatalogItem) {
+export function isAvailable(product: { availability: Stock; variants: { availability: Stock }[] }) {
   return product.availability === "AVAILABLE" &&
     (!product.variants.length || product.variants.some((variant) => variantIsAvailable(product, variant)));
 }
