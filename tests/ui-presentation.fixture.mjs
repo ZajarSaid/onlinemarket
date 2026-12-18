@@ -143,7 +143,23 @@ test("variant selection leads with the matching photo and preserves the original
   const option = { ...product.variants[0], name: "Chestnut", image };
   const item = { ...product, variants: [option, { ...option, id: "legacy", image: null }] };
   assert.deepEqual(variantGallery(item, option.id).gallery, [image, ...product.images]);
-  assert.equal(variantGallery(item, "legacy").gallery, product.images);
-  assert.equal(variantGallery(item, "").gallery, product.images);
+  assert.deepEqual(variantGallery(item, "legacy").gallery, [...product.images, image]);
+  assert.deepEqual(variantGallery(item, "").gallery, [...product.images, image]);
   assert.match(render(ProductDetail, { product: item }), /Chestnut/);
+});
+
+test("available photos appear alongside the cover and selected variants open with their price", () => {
+  const image = { ...product.images[0], id: "navy", src: "/navy", thumb: "/navy-thumb", small: "/navy-small" };
+  const option = { ...product.variants[0], name: "Navy", priceOverride: 32000, image };
+  const sold = { ...option, id: "sold", availability: "SOLD_OUT", image: { ...image, id: "sold", thumb: "/sold-thumb" } };
+  const item = { ...product, variants: [option, sold] };
+  const card = render(ProductGrid, { products: [item] });
+  assert.match(card, /Show cover photo/);
+  assert.match(card, /src="\/navy-thumb"/);
+  assert.doesNotMatch(card, /sold-thumb/);
+  assert.doesNotMatch(render(ProductGrid, { products: [{ ...item, availability: "SOLD_OUT" }] }), /navy-thumb/);
+  assert.match(render(ProductDetail, { product: item }), /navy-thumb/);
+  const selected = render(ProductDetail, { product: item, initialVariant: option.id });
+  assert.match(selected, /href="\/navy"/);
+  assert.match(selected, /32,000/);
 });

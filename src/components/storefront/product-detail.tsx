@@ -8,7 +8,10 @@ import { StoreIcon } from "./store-icon";
 
 export function variantGallery(product: PublicProduct, variantId: string) {
   const variant = product.variants.find((item) => item.id === variantId);
-  const gallery = variant?.image?.src ? [variant.image, ...product.images] : product.images;
+  const otherPhotos = product.variants.flatMap((item) =>
+    item.id !== variant?.id && variantIsAvailable(product, item) && item.image?.src ? [item.image] : [],
+  );
+  const gallery = [...(variant?.image?.src ? [variant.image] : []), ...product.images, ...otherPhotos];
   return { variant, gallery };
 }
 
@@ -18,9 +21,9 @@ function optionLabel(item: PublicProduct["variants"][number], available: boolean
   return [customName, ...details, !available && "Sold out"].filter(Boolean).join(" · ");
 }
 
-export function ProductDetail({ product, children }: { product: PublicProduct; children?: ReactNode }) {
+export function ProductDetail({ product, children, initialVariant = "" }: { product: PublicProduct; initialVariant?: string; children?: ReactNode }) {
   const [photoIndex, setPhotoIndex] = useState(0);
-  const [variantId, setVariantId] = useState("");
+  const [variantId, setVariantId] = useState(initialVariant);
   const { variant, gallery } = variantGallery(product, variantId);
   const photo = gallery[photoIndex] ?? gallery[0];
   const range = priceRange(product);
@@ -43,10 +46,18 @@ export function ProductDetail({ product, children }: { product: PublicProduct; c
       {gallery.length > 1 && <div className="flex flex-wrap gap-2" role="group" aria-label="Choose product photo">
         {gallery.map((image, index) => <button key={image.id} type="button"
           aria-label={"Show photo " + (index + 1) + ": " + image.alt} aria-pressed={index === photoIndex}
-          onClick={() => setPhotoIndex(index)}
+          onClick={() => {
+            const option = product.variants.find((item) => item.image === image);
+            if (option) {
+              setVariantId(option.id);
+              setPhotoIndex(0);
+            } else {
+              setPhotoIndex(index);
+            }
+          }}
           className={"relative rounded-md border-2 p-1 hover:border-primary " + (photoIndex === index ? "border-primary" : "border-input")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={image.small} alt="" width={56} height={64} className="h-16 w-14 rounded-sm object-cover" />
+          <img src={image.thumb || image.small} loading="lazy" alt="" width={56} height={64} className="h-16 w-14 rounded-sm object-cover" />
           {photoIndex === index && <span className="absolute bottom-1 end-1 rounded-sm bg-primary p-0.5 text-primary-foreground"><StoreIcon name="check" className="size-4" /></span>}
         </button>)}
       </div>}

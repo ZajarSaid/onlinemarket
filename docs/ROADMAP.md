@@ -89,3 +89,6 @@ Phase 5 code includes a private inbox, private form and migration. Release verif
 ### Phase 6 - Release verification
 Verify the owner and storefront changes with isolated data, migration checks, responsive review, lint, types, tests and production compilation. Document remaining release gates. Preserve owner access, feedback privacy, media and inquiry records. No production rollout.
 Local verification results and remaining live checks are recorded in [release checks](RELEASE_CHECKS.md).
+
+### Storefront variant previews
+Show available variants alongside the cover in catalog and detail cards, preserve selected prices and product navigation, and fetch only public media for the current page. Keep owner writes and stock rules unchanged.

@@ -4,7 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { getDatabase } from "@/server/db/client";
 import { photoUrl } from "@/server/images/cloudinary";
 import { getSettings, imageOrder } from "./store";
-import { isAvailable, matchesOptions, priceRange } from "./rules";
+import { isAvailable, matchesOptions, priceRange, variantIsAvailable } from "./rules";
 import { filterKey } from "./validation";
 
 export const publicSettings = cache(getSettings);
@@ -49,20 +49,25 @@ type RawPublicProduct = Omit<CatalogRow, "variants"> & {
   images: Prisma.ProductImageGetPayload<{ select: typeof mediaSelect }>[];
 };
 
+function variantPhoto(image: Prisma.VariantImageGetPayload<{ select: typeof variantMedia }>, alt: string) {
+  return {
+    id: image.id, alt, width: image.width, height: image.height,
+    src: photoUrl(image, 1200), small: photoUrl(image, 440), medium: photoUrl(image, 760),
+    thumb: photoUrl(image, 112),
+  };
+}
+
 function projectProduct(row: RawPublicProduct) {
   return {
     ...row,
     basePrice: Number(row.basePrice),
     variants: row.variants.map(({ image, ...variant }) => ({
       ...variant,
-      image: image ? {
-        id: image.id, alt: variant.name ?? variant.colourLabel, width: image.width, height: image.height,
-        src: photoUrl(image, 1200), small: photoUrl(image, 440), medium: photoUrl(image, 760),
-      } : null,
+      image: image ? variantPhoto(image, variant.name ?? variant.colourLabel) : null,
       priceOverride: variant.priceOverride == null ? null : Number(variant.priceOverride),
     })),
     images: row.images.map((image) => ({
-      id: image.id, alt: image.alt, width: image.width, height: image.height,
+      id: image.id, alt: image.alt, thumb: photoUrl(image, 112), width: image.width, height: image.height,
       src: photoUrl(image, 1200), small: photoUrl(image, 440), medium: photoUrl(image, 760),
     })).filter((image) => image.src),
   };
@@ -124,7 +129,20 @@ export async function browseCatalog(params: BrowseParams, categorySlug?: string)
   }
   const pages = Math.max(1, Math.ceil(matching.length / pageSize));
   const page = Math.min(params.page, pages);
-  return { products: matching.slice((page - 1) * pageSize, page * pageSize), total: matching.length, pages, page, colours, sizes };
+  const visible = matching.slice((page - 1) * pageSize, page * pageSize);
+  const options = visible.flatMap((product) => product.variants.filter((item) => variantIsAvailable(product, item)));
+  if (options.length) {
+    const images = await getDatabase().variantImage.findMany({
+      where: { variantId: { in: options.map((item) => item.id) } },
+      select: { ...variantMedia, variantId: true },
+    });
+    const byVariant = new Map(images.map((image) => [image.variantId, image]));
+    for (const option of options) {
+      const image = byVariant.get(option.id);
+      if (image) option.image = variantPhoto(image, option.name ?? option.colourLabel);
+    }
+  }
+  return { products: visible, total: matching.length, pages, page, colours, sizes };
 }
 
 export const listPublicCategories = cache(async () => {
