@@ -5,55 +5,24 @@ import { z } from "zod";
 import { requireOwner } from "@/server/auth/require-owner";
 import { getDatabase } from "@/server/db/client";
 import { audit } from "@/modules/catalog/store";
-import { hasPublicContact } from "./validation";
+
 
 type Result = { success?: string; error?: string };
 
 export async function reviewSubmission(id: string, _previous: Result, form: FormData): Promise<Result> {
   const owner = await requireOwner();
-  const parsed = z.object({
-    id: z.uuid(),
-    state: z.enum(["PENDING", "APPROVED", "HIDDEN", "NEW", "RESOLVED"]),
-    reply: z.string().trim().max(1000),
-  }).safeParse({ id, state: form.get("state"), reply: form.get("reply") ?? "" });
-  if (!parsed.success) return { error: "Check the status and reply length." };
-  const { state, reply } = parsed.data;
-  if (hasPublicContact(reply)) return { error: "Keep customer contact information out of the public reply." };
-  if (state === "APPROVED" && form.get("reviewedPublicText") !== "on") {
-    return { error: "Confirm that the comment contains no private contact details." };
-  }
-
+  const parsed = z.object({ id: z.uuid(), state: z.enum(["NEW", "RESOLVED"]) })
+    .safeParse({ id, state: form.get("state") });
+  if (!parsed.success) return { error: "Check the inquiry status." };
+  const { state } = parsed.data;
   try {
-    const saved = await getDatabase().$transaction(async (tx) => {
-      const submission = await tx.customerSubmission.findUnique({
-        where: { id },
-        select: { kind: true, displayName: true, message: true },
-      });
-      if (!submission) return false;
-      const isComment = submission.kind === "COMMENT";
-      if (isComment !== (state === "PENDING" || state === "APPROVED" || state === "HIDDEN")) return false;
-      if (state === "APPROVED" && (hasPublicContact(submission.displayName ?? "") || hasPublicContact(submission.message))) return false;
-
+    await getDatabase().$transaction(async (tx) => {
       await tx.customerSubmission.update({
-        where: { id },
+        where: { id, kind: "INQUIRY" },
         data: { state, reviewedAt: new Date(), reviewedById: owner.id },
       });
-      if (isComment) {
-        if (reply) {
-          await tx.commentReply.upsert({
-            where: { submissionId: id },
-            create: { submissionId: id, ownerId: owner.id, message: reply },
-            update: { ownerId: owner.id, message: reply },
-          });
-        } else {
-          await tx.commentReply.deleteMany({ where: { submissionId: id } });
-        }
-      }
       await audit(tx, owner.id, "submission.reviewed", "submission", id, { state });
-      return true;
     });
-
-    if (!saved) return { error: "This submission cannot be saved with that status." };
     revalidatePath("/", "layout");
     return { success: "Saved." };
   } catch {
@@ -68,7 +37,7 @@ export async function deleteSubmission(id: string, _previous: Result, form: Form
   }
   try {
     const deleted = await getDatabase().$transaction(async (tx) => {
-      const { count } = await tx.customerSubmission.deleteMany({ where: { id } });
+      const { count } = await tx.customerSubmission.deleteMany({ where: { id, kind: "INQUIRY" } });
       if (count) await audit(tx, owner.id, "submission.removed", "submission", id);
       return Boolean(count);
     });
@@ -77,5 +46,26 @@ export async function deleteSubmission(id: string, _previous: Result, form: Form
     return { success: "Removed." };
   } catch {
     return { error: "Could not remove the submission. Try again." };
+  }
+}
+
+export async function deleteFeedback(id: string, _previous: Result, form: FormData): Promise<Result> {
+  const owner = await requireOwner();
+  if (!z.uuid().safeParse(id).success || form.get("confirm") !== "on") {
+    return { error: "Confirm deletion first." };
+  }
+  try {
+    await getDatabase().$transaction(async (tx) => {
+      const row = await tx.visitorFeedback.delete({ where: { id }, select: { legacySubmissionId: true } });
+      if (row.legacySubmissionId) {
+        // The archived reply cascades with its original comment.
+        await tx.customerSubmission.deleteMany({ where: { id: row.legacySubmissionId, kind: "COMMENT" } });
+      }
+      await audit(tx, owner.id, "feedback.removed", "feedback", id);
+    });
+    revalidatePath("/admin", "layout");
+    return { success: "Feedback deleted." };
+  } catch {
+    return { error: "Could not delete feedback. Refresh and try again." };
   }
 }

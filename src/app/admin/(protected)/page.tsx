@@ -8,16 +8,38 @@ import { StorefrontHeroArt } from "@/components/storefront/hero-art";
 export default async function OwnerWorkspace() {
   const owner = await requireOwner();
   const db = getDatabase();
-  const [categories, products, published] = await Promise.all([
+  const recent = {
+    orderBy: [{ createdAt: "desc" as const }, { id: "desc" as const }],
+    take: 3,
+    select: { id: true, createdAt: true, product: { select: { name: true } } },
+  };
+  const [categories, products, published, soldOut, newInquiries, feedbackCount, inquiries, comments] = await Promise.all([
     db.category.count(),
     db.product.count(),
     db.product.count({ where: { publicationState: "PUBLISHED" } }),
+    db.product.count({ where: {
+      publicationState: "PUBLISHED",
+      OR: [
+        { availability: "SOLD_OUT" },
+        { variants: { some: {}, none: { availability: "AVAILABLE" } } },
+      ],
+    } }),
+    db.customerSubmission.count({ where: { kind: "INQUIRY", state: "NEW" } }),
+    db.visitorFeedback.count(),
+    db.customerSubmission.findMany({ ...recent, where: { kind: "INQUIRY" } }),
+    db.visitorFeedback.findMany({ ...recent, select: { id: true, createdAt: true, name: true } }),
   ]);
+  const dates = new Intl.DateTimeFormat("en-TZ", {
+    dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Dar_es_Salaam",
+  });
 
   const metrics = [
     { value: categories, label: "Categories", icon: "tag", description: "All catalog categories" },
     { value: products, label: "Products", icon: "bag", description: "All catalog products" },
     { value: published, label: "Published", icon: "check", description: "Products marked published" },
+    { value: soldOut, label: "Sold out", icon: "tag", description: "Published products" },
+    { value: newInquiries, label: "New inquiries", icon: "inbox", description: "Awaiting follow-up" },
+    { value: feedbackCount, label: "Comments", icon: "chat", description: "Private feedback" },
   ] as const;
 
   return <div className="space-y-6">
@@ -26,30 +48,34 @@ export default async function OwnerWorkspace() {
       <h1 className="mt-1 font-display text-display font-bold">Dashboard</h1>
       <p className="mt-2 text-muted-foreground [overflow-wrap:anywhere]">Welcome back, {owner.name}.</p>
     </div>
-    <dl className="grid gap-3 sm:grid-cols-3 sm:gap-4">
-      {metrics.map(({ value, label, icon, description }) => <div key={label} className="surface-card min-w-0 space-y-3 p-4 sm:p-5">
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6 sm:gap-4">
+      {metrics.map(({ value, label, icon, description }) => <div key={label} className="surface-card min-w-0 space-y-2 p-3 sm:p-4">
         <dt className="space-y-3 text-sm font-semibold text-muted-foreground"><span className="flex size-11 items-center justify-center rounded-lg bg-muted text-primary"><StoreIcon name={icon} className="size-6" /></span><span className="block">{label}</span></dt>
         <dd className="text-3xl font-bold tabular-nums">{value}</dd>
         <dd className="text-xs text-muted-foreground">{description}</dd>
       </div>)}
     </dl>
-    <section aria-labelledby="workspace-actions" className="surface-card space-y-4 p-4 sm:p-5">
-      <h2 id="workspace-actions" className="text-lg font-bold">Manage your store</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {([
-          { href: "/admin/products", label: "Manage products", description: "Edit photos, variants and publication.", icon: "bag" },
-          { href: "/admin/categories", label: "Manage categories", description: "Keep the catalog organized.", icon: "tag" },
-          { href: "/admin/inquiries", label: "Review inquiries", description: "Follow up with customers privately.", icon: "inbox" },
-          { href: "/admin/comments", label: "Review comments", description: "Moderate and reply to public comments.", icon: "chat" },
-          { href: "/admin/analytics", label: "View analytics", description: "Review recorded catalog interactions.", icon: "chart" },
-          { href: "/admin/settings", label: "Store settings", description: "Update the store and contact details.", icon: "settings" },
-        ] as const).map((item) => <Link key={item.href} href={item.href} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-lg border border-border bg-raised p-3 hover:bg-muted motion-safe:transition-colors">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-primary"><StoreIcon name={item.icon} className="size-5" /></span>
-          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{item.label}</span><span className="block text-xs text-muted-foreground">{item.description}</span></span>
-          <StoreIcon name="arrow" className="size-4 shrink-0 text-primary" />
-        </Link>)}
-      </div>
-    </section>
+    <div className="grid gap-4 lg:grid-cols-2">
+      {[
+        { label: "inquiries", items: inquiries },
+        { label: "comments", items: comments },
+      ].map(({ label, items }) => (
+        <section key={label} className="surface-card min-w-0 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <h2 className="text-lg font-bold">Recent {label}</h2>
+            <Link href={"/admin/" + label} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+              View all<span className="sr-only"> {label}</span>
+            </Link>
+          </div>
+          {items.length ? <ul className="divide-y divide-border">
+            {items.map((item) => <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-3">
+              <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{"product" in item ? item.product?.name : item.name}</span>
+              <time className="text-xs text-muted-foreground" dateTime={item.createdAt.toISOString()}>{dates.format(item.createdAt)}</time>
+            </li>)}
+          </ul> : <p className="py-3 text-sm text-muted-foreground">No {label} yet.</p>}
+        </section>
+      ))}
+    </div>
     <section aria-labelledby="grow-store" className="storefront-hero grid items-center gap-4 rounded-2xl p-5 sm:p-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="min-w-0">
         <h2 id="grow-store" className="text-2xl font-bold">Grow your store</h2>

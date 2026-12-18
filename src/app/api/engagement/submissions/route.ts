@@ -1,14 +1,13 @@
 import { getDatabase } from "@/server/db/client";
 import { getSettings } from "@/modules/catalog/store";
 import { publicProductWhere } from "@/modules/catalog/public";
-import { guestSubmission, hasPublicContact } from "@/modules/engagement/validation";
+import { guestSubmission } from "@/modules/engagement/validation";
 import { allowEngagement, engagementResponse, sameOrigin, smallJson } from "@/server/engagement-request";
 
 const accepted = "Thanks. Your submission was received.";
 const fieldErrors: ReadonlyMap<string, string> = new Map([
   ["privateName", "Enter your name (up to 100 characters)."],
   ["phone", "Enter a valid phone number, such as 0712 345 678 or +255 712 345 678."],
-  ["displayName", "Enter a public display name (up to 50 characters)."],
   ["message", "Enter a message (up to 1,500 characters)."],
 ]);
 
@@ -22,10 +21,6 @@ export async function POST(request: Request) {
   }
   const input = result.data;
   if (input.website) return engagementResponse(200, accepted);
-  if (input.kind === "COMMENT" && (hasPublicContact(input.displayName) || hasPublicContact(input.message))) {
-    return engagementResponse(400, "Keep phone numbers and email addresses out of public comments.");
-  }
-
   try {
     const db = getDatabase();
     const settings = await getSettings();
@@ -36,16 +31,14 @@ export async function POST(request: Request) {
         select: { id: true, categoryId: true },
       });
       if (!product) return 404;
-      const comment = input.kind === "COMMENT";
       const inserted = await tx.customerSubmission.createMany({
         data: {
           requestKey: input.requestKey,
           productId: product.id,
           kind: input.kind,
-          state: comment ? "PENDING" : "NEW",
+          state: "NEW",
           privateName: input.privateName,
           phone: input.phone,
-          displayName: comment ? input.displayName : null,
           message: input.message,
         },
         skipDuplicates: true,
@@ -53,7 +46,7 @@ export async function POST(request: Request) {
       if (inserted.count) {
         await tx.interactionEvent.create({ data: {
           eventKey: "submission:" + input.requestKey,
-          type: comment ? "COMMENT_SUBMITTED" : "INQUIRY_SUBMITTED",
+          type: "INQUIRY_SUBMITTED",
           source: "SERVER",
           productId: product.id,
           categoryId: product.categoryId,

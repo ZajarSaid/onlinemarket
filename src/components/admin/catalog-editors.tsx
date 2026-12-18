@@ -1,10 +1,9 @@
 import { CatalogForm } from "./catalog-form";
 import { CheckField, SelectField, TextAreaField, TextField } from "./fields";
-import { saveCategory, saveProduct, saveVariant, removeVariant } from "@/modules/catalog/actions";
+import { saveCategory, saveProduct } from "@/modules/catalog/actions";
 
 type Category = { id: string; name: string; description: string; sortOrder: number; isVisible: boolean };
 type Product = { id: string; name: string; description: string; categoryId: string; basePrice: string; availability: string };
-type Variant = { id: string; colourLabel: string; sizeLabel: string | null; priceOverride: string | null; availability: string };
 
 export function CategoryEditor({ category }: { category?: Category }) {
   return <CatalogForm action={saveCategory.bind(null, category?.id ?? null)} button={category ? "Save category" : "Create category"}>
@@ -34,19 +33,4 @@ function Availability({ value }: { value?: string }) {
   return <SelectField label="Stock status" name="availability" defaultValue={value ?? "AVAILABLE"}>
     <option value="AVAILABLE">Available</option><option value="SOLD_OUT">Sold out</option>
   </SelectField>;
-}
-
-export function VariantEditor({ productId, variant }: { productId: string; variant?: Variant }) {
-  return <div className="space-y-4">
-    <CatalogForm action={saveVariant.bind(null, productId, variant?.id ?? null)} button={variant ? "Save variant" : "Add variant"}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField label="Colour" name="colourLabel" required maxLength={50} defaultValue={variant?.colourLabel} />
-        <TextField label="Size (optional)" name="sizeLabel" maxLength={30} defaultValue={variant?.sizeLabel ?? ""} />
-        <TextField label="Price override (TZS, optional)" name="priceOverride" inputMode="decimal" defaultValue={variant?.priceOverride ?? ""} />
-        <Availability value={variant?.availability} />
-      </div>
-    </CatalogForm>
-    {variant && <CatalogForm action={removeVariant.bind(null, productId, variant.id)} button="Remove variant" variant="destructive" className="space-y-3 border-t border-border pt-3"
-      confirmation={`The ${[variant.colourLabel, variant.sizeLabel].filter(Boolean).join(" / ")} variant will be removed from this product.`} />}
-  </div>;
 }

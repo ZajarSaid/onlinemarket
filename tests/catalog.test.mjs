@@ -4,6 +4,8 @@ import { isAvailable, matchesOptions, priceRange, variantIsAvailable } from "../
 import { browseParams, publicProductWhere } from "../src/modules/catalog/public.ts";
 import { categoryFields, productFields, productSlug, slugField, variantFields } from "../src/modules/catalog/validation.ts";
 import { getOwnerSession } from "../src/server/auth/owner.ts";
+import { POST as variantUpload } from "../src/app/api/admin/variants/route.ts";
+import { checkVariant } from "../src/modules/catalog/variants.ts";
 import { POST as upload } from "../src/app/api/admin/product-images/route.ts";
 
 const options = [
@@ -57,8 +59,10 @@ test("catalog inputs validate prices and ignore owner-supplied slugs and swatche
   }
   assert.equal(slugField.safeParse("../private").success, false);
   assert.deepEqual(productFields.parse({ ...valid, slug: "../private" }), productFields.parse(valid));
-  const variant = { colourLabel: "Blue", sizeLabel: "", priceOverride: "", availability: "AVAILABLE" };
+  const variant = { name: "Ocean", colourLabel: "Blue", sizeLabel: "M", priceOverride: "42000", availability: "AVAILABLE" };
   assert.deepEqual(variantFields.parse(variant), variant);
+  for (const field of Object.keys(variant)) assert.equal(variantFields.safeParse({ ...variant, [field]: "" }).success, false);
+  for (const priceOverride of ["0", "-1", "1.123"]) assert.equal(variantFields.safeParse({ ...variant, priceOverride }).success, false);
   assert.deepEqual(variantFields.parse({ ...variant, colourHex: "url(a)" }), variant);
   const category = { name: "Bags", description: "", sortOrder: 0, isVisible: true };
   assert.deepEqual(categoryFields.parse(category), category);
@@ -88,4 +92,29 @@ test("guests cannot start Cloudinary uploads", async () => {
   const path = origin + "/api/admin/product-images";
   assert.equal((await upload(new Request(path, { method: "POST", headers: { origin: "https://invalid.example" } }))).status, 403);
   assert.equal((await upload(new Request(path, { method: "POST", headers: { origin } }))).status, 401);
+});
+
+test("variant upload requires trusted origin and owner", async () => {
+  const origin = "http://localhost:3000";
+  process.env.BETTER_AUTH_URL = origin;
+  const request = (value) => new Request(origin + "/api/admin/variants", { method: "POST", headers: { origin: value } });
+  assert.equal((await variantUpload(request("https://invalid.example"))).status, 403);
+  assert.equal((await variantUpload(request(origin))).status, 401);
+});
+
+test("variant edits require a matching product and a retained or new image", async () => {
+  const tx = {
+    $queryRaw: async () => [{ id: "product" }],
+    productVariant: {
+      count: async () => 40,
+      findUnique: async ({ where }) => where.productId !== "product" ? null :
+        { image: where.id === "legacy" ? null : { publicId: "existing" } },
+    },
+  };
+  await assert.rejects(checkVariant(tx, "product", undefined, false), /photo/);
+  await assert.rejects(checkVariant(tx, "product", undefined, true), /40 variants/);
+  await assert.rejects(checkVariant(tx, "other", "id", true), /belongs/);
+  await assert.rejects(checkVariant(tx, "product", "legacy", false), /photo/);
+  assert.equal(await checkVariant(tx, "product", "id", false), "existing");
+  assert.equal(await checkVariant(tx, "product", "legacy", true), undefined);
 });

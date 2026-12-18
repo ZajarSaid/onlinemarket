@@ -71,3 +71,21 @@ Keep the protected layout header above scrolling content, aligned with the deskt
 
 ### Owner catalog simplification
 Category and variant actions and photo uploads must accept simplified forms, preserve owner checks and existing category links, and require no migration. Show the first ordered photo before View at mobile and desktop widths using existing media delivery.
+
+### Phase 2 - Owner overview and photo gallery
+Remove duplicate links, show stock and recent activity behind requireOwner, and compact the gallery with preview dialogs using the current upload API. Keep cover, replacement, removal, eight-photo limit and the product list intact. No schema, storage, variant or moderation changes. Verify responsive controls and form contracts.
+
+### Phase 3 - Variant foundation
+Extend Prisma and the owner catalog with variant names, explicit prices, sizes and one Cloudinary image per variant. Keep the current editor usable with multipart fields. Require owner and origin checks, enforce product-scoped updates, preserve legacy rows, queue orphan cleanup and protect shared assets. Test migration, validation, replacement and deletion. Carousel and storefront switching remain Phase 4.
+
+### Phase 4 - Variant presentation
+Use the owner multipart endpoint and existing confirmation action in accessible add and edit dialogs, responsive manual carousel and empty state. Only expose resized variant media for visible product details. Keep gallery browsing, prices, stock rules and legacy fallbacks. Verify validation, paging and selection. Requires the Phase 3 migration.
+
+### Phase 5 - Private visitor feedback
+Replace public comments with one private feedback page, a write-only API and owner-only inbox. Copy existing comments privately and preserve historical replies, retain 90-day cleanup and inquiry workflows. Test migration, privacy, validation, retries and deletion. Deploy with storefront cache invalidation.
+
+Phase 5 code includes a private inbox, private form and migration. Release verification requires a reachable database, backup, migration checks, cache purge and an authenticated browser pass. See DATABASE.md for sequencing.
+
+### Phase 6 - Release verification
+Verify the owner and storefront changes with isolated data, migration checks, responsive review, lint, types, tests and production compilation. Document remaining release gates. Preserve owner access, feedback privacy, media and inquiry records. No production rollout.
+Local verification results and remaining live checks are recorded in [release checks](RELEASE_CHECKS.md).

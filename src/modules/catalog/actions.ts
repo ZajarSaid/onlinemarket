@@ -8,7 +8,7 @@ import { z } from "zod";
 import { requireOwner } from "@/server/auth/require-owner";
 import { getDatabase } from "@/server/db/client";
 import { audit, CatalogError, imageOrder, lockProduct, SETTINGS_ID } from "./store";
-import { categoryFields, filterKey, identifier, productFields, productSlug, publication, settingsFields, variantFields } from "./validation";
+import { categoryFields, identifier, productFields, productSlug, publication, settingsFields } from "./validation";
 
 type Result = { error?: string; success?: string };
 
@@ -117,27 +117,33 @@ export async function deleteProduct(id: string, _state: Result, form: FormData) 
         select: {
           _count: { select: { submissions: true } },
           images: { select: { publicId: true } },
+          variants: { select: { image: { select: { publicId: true } } } },
         },
       });
       if (product._count.submissions > 0) {
-        throw new CatalogError("This product has saved inquiries or comments. Archive it to keep those messages.");
+        throw new CatalogError("This product has saved inquiries. Archive it to keep those messages.");
       }
       await tx.interactionEvent.deleteMany({ where: { productId } });
       await tx.productVariant.deleteMany({ where: { productId } });
       await tx.productImage.deleteMany({ where: { productId } });
-      if (product.images.length) {
+      const assets = [...product.images, ...product.variants.flatMap(({ image }) => image ? [image] : [])];
+      if (assets.length) {
         const nextAttemptAt = new Date();
         await tx.mediaCleanup.createMany({
-          data: product.images.map(({ publicId }) => ({ publicId, nextAttemptAt })),
+          data: assets.map(({ publicId }) => ({ publicId, nextAttemptAt })),
           skipDuplicates: true,
         });
       }
       await tx.product.delete({ where: { id: productId } });
       await audit(tx, actor, "product.deleted", "product", productId);
-      return product.images;
+      return assets;
     });
     if (photos.length) {
-      after(async () => { await Promise.all(photos.map(({ publicId }) => cleanCatalogPhotos(publicId))); });
+      after(async () => {
+        for (let i = 0; i < photos.length; i += 4) {
+          await Promise.all(photos.slice(i, i + 4).map(({ publicId }) => cleanCatalogPhotos(publicId)));
+        }
+      });
     }
     return "/admin/products";
   });
@@ -170,38 +176,20 @@ export async function savePublication(id: string, _state: Result, form: FormData
   });
 }
 
-export async function saveVariant(productId: string, id: string | null, _state: Result, form: FormData) {
-  return change(async (actor) => {
-    const validatedId = identifier.parse(productId);
-    const values = variantFields.parse(Object.fromEntries(form));
-    const data = {
-      ...values,
-      sizeLabel: values.sizeLabel || null,
-      priceOverride: values.priceOverride || null,
-      colourKey: filterKey(values.colourLabel),
-      sizeKey: filterKey(values.sizeLabel),
-    };
-    await getDatabase().$transaction(async (tx) => {
-      await lockProduct(tx, validatedId);
-      if (!id && await tx.productVariant.count({ where: { productId } }) >= 40) {
-        throw new CatalogError("A product can have up to 40 variants.");
-      }
-      const row = id
-        ? await tx.productVariant.update({ where: { id: identifier.parse(id), productId }, data })
-        : await tx.productVariant.create({ data: { ...data, productId } });
-      await audit(tx, actor, id ? "variant.updated" : "variant.created", "variant", row.id, { productId });
-    });
-  });
-}
-
 export async function removeVariant(productId: string, id: string, _state: Result, form: FormData) {
   return change(async (actor) => {
-    if (!form.has("confirm")) throw new CatalogError("Confirm that you want to remove this variant.");
-    await getDatabase().$transaction(async (tx) => {
+    if (form.get("confirm") !== "on") throw new CatalogError("Confirm that you want to remove this variant.");
+    const image = await getDatabase().$transaction(async (tx) => {
       await lockProduct(tx, identifier.parse(productId));
-      await tx.productVariant.delete({ where: { id: identifier.parse(id), productId } });
+      const row = await tx.productVariant.delete({
+        where: { id: identifier.parse(id), productId },
+        select: { image: { select: { publicId: true } } },
+      });
+      if (row.image) await tx.mediaCleanup.create({ data: { publicId: row.image.publicId, nextAttemptAt: new Date() } });
       await audit(tx, actor, "variant.removed", "variant", id, { productId });
+      return row.image;
     });
+    if (image) after(async () => { await cleanCatalogPhotos(image.publicId); });
   });
 }
 

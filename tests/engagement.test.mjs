@@ -4,9 +4,10 @@ import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { guestSubmission, clientEvent, hasPublicContact } from "../src/modules/engagement/validation.ts";
+import { guestSubmission, clientEvent, visitorFeedback } from "../src/modules/engagement/validation.ts";
 import { darReportStart, reportRange } from "../src/modules/analytics/report.ts";
 import { loadLocalPhoto, removeLocalPhoto, localImageKey } from "../src/server/images/local.ts";
+import { POST as feedback } from "../src/app/api/engagement/feedback/route.ts";
 import { POST as submit } from "../src/app/api/engagement/submissions/route.ts";
 import { POST as recordEvent } from "../src/app/api/engagement/events/route.ts";
 import { GET as readImage } from "../src/app/api/media/[key]/route.ts";
@@ -26,21 +27,30 @@ function post(path, data, from = origin) {
   return new Request(origin + path, { method: "POST", headers: { origin: from, "Content-Type": "application/json" }, body: JSON.stringify(data) });
 }
 
-test("inquiry and public comment require separate private and public fields", () => {
+test("inquiries retain phone validation and reject legacy comments", () => {
   const inquiry = guestSubmission.parse({ ...fixture, kind: "INQUIRY", displayName: "Ignored" });
   assert.equal(inquiry.phone, "+255712345678");
   assert.equal(guestSubmission.parse({ ...fixture, kind: "INQUIRY", phone: "0712 345 678" }).phone, inquiry.phone);
   assert.equal("displayName" in inquiry, false);
   assert.equal(guestSubmission.safeParse({ ...fixture, kind: "COMMENT" }).success, false);
-  assert.equal(guestSubmission.safeParse({ ...fixture, kind: "COMMENT", displayName: "Zed", phone: "invalid" }).success, false);
-  assert.equal(guestSubmission.safeParse({ ...fixture, kind: "COMMENT", displayName: "Zed" }).success, true);
-  assert.equal(guestSubmission.parse({ ...fixture, kind: "COMMENT", displayName: "Zed", phone: "0623-456-789" }).phone, "+255623456789");
+  assert.equal(guestSubmission.safeParse({ ...fixture, kind: "COMMENT", displayName: "Zed" }).success, false);
 });
 
-test("public comment safety flags obvious phone numbers and email addresses", () => {
-  assert.equal(hasPublicContact("Call +255 (712) 345-678"), true);
-  assert.equal(hasPublicContact("Email owner@example.com"), true);
-  assert.equal(hasPublicContact("Is size 42 still available?"), false);
+test("feedback accepts optional private contact without a product or a public name", async () => {
+  const data = { name: "Zed", message: "More sizes please", requestKey: key };
+  const path = "/api/engagement/feedback";
+  for (const contact of [undefined, "", "0712 345 678", "zed@example.com"]) {
+    assert.ok(visitorFeedback.safeParse({ ...data, contact }).success);
+  }
+  assert.equal(visitorFeedback.parse({ ...data, contact: "0712 345 678" }).contact, "+255712345678");
+  for (const invalid of [{ contact: "bad" }, { name: " " }, { message: " " }, { message: "x".repeat(1501) }, { productSlug: "bag" }, { state: "APPROVED" }]) {
+    assert.equal((await feedback(post(path, { ...data, ...invalid }))).status, 400);
+  }
+  assert.equal((await feedback(post(path, data, "https://invalid.example"))).status, 403);
+  const decoy = await feedback(post(path, { ...data, website: "bot" }));
+  assert.equal(decoy.status, 200);
+  assert.equal(decoy.headers.get("cache-control"), "no-store");
+  assert.doesNotMatch(await decoy.text(), /Zed|More sizes/);
 });
 
 test("events accept supported interactions and discard extra contact and search data", () => {

@@ -1,7 +1,7 @@
 import { after } from "next/server";
 import { cleanCatalogPhotos } from "@/modules/catalog/cleanup";
 import { revalidatePath } from "next/cache";
-import { getOwnerSession } from "@/server/auth/owner";
+import { ownerUpload, reply } from "@/server/images/owner-upload";
 import { getDatabase } from "@/server/db/client";
 import { audit, CatalogError, lockProduct } from "@/modules/catalog/store";
 import { identifier } from "@/modules/catalog/validation";
@@ -9,65 +9,18 @@ import { CloudinaryConfigurationError, newPhotoId, uploadPhoto } from "@/server/
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
-const maxPhotoBytes = 3 * 1024 * 1024;
-const maxRequestBytes = maxPhotoBytes + 16 * 1024;
-
-function reply(status: number, message: string) {
-  return Response.json({ message }, { status, headers: { "Cache-Control": "no-store" } });
-}
-
-async function readForm(request: Request) {
-  if (Number(request.headers.get("content-length")) > maxRequestBytes || !request.body) {
-    throw new CatalogError("Choose an image under 3 MB.");
-  }
-  const stream = request.body.getReader();
-  const chunks: Uint8Array<ArrayBuffer>[] = [];
-  let size = 0;
-  try {
-    for (;;) {
-      const { done, value } = await stream.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > maxRequestBytes) {
-        await stream.cancel();
-        throw new CatalogError("Choose an image under 3 MB.");
-      }
-      chunks.push(new Uint8Array(value));
-    }
-  } finally {
-    stream.releaseLock();
-  }
-  return new Response(new Blob(chunks), {
-    headers: { "Content-Type": request.headers.get("content-type") ?? "" },
-  }).formData();
-}
 
 export async function POST(request: Request) {
-  if (!process.env.BETTER_AUTH_URL || request.headers.get("origin") !== process.env.BETTER_AUTH_URL) {
-    return reply(403, "Upload from the owner workspace.");
-  }
-  const owner = await getOwnerSession(request.headers);
-  if (!owner) return reply(401, "Sign in as the owner to upload images.");
-  if (!request.headers.get("content-type")?.startsWith("multipart/form-data;")) {
-    return reply(415, "Send one image as a multipart upload.");
-  }
-
-  let form: FormData;
-  try {
-    form = await readForm(request);
-  } catch (error) {
-    return reply(400, error instanceof CatalogError ? error.message : "Could not read the image upload.");
-  }
+  const upload = await ownerUpload(request);
+  if (upload instanceof Response) return upload;
+  const { owner, form, photo } = upload;
   const productId = identifier.safeParse(form.get("productId"));
   const replacing = form.has("imageId");
   const imageId = identifier.safeParse(form.get("imageId"));
-  const photo = form.get("photo");
   if (!productId.success || (replacing && !imageId.success)) {
     return reply(400, "Choose a valid product photo.");
   }
-  if (!(photo instanceof File) || !photo.size || photo.size > maxPhotoBytes || !["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
-    return reply(400, "Choose a JPG, PNG or WebP image under 3 MB.");
-  }
+  if (!photo) return reply(400, "Choose a photo.");
 
   const db = getDatabase();
   const id = productId.data;

@@ -21,6 +21,10 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <dt className="text-sm text-muted-foreground">{eventLabels[key]}</dt>
         <dd className="text-3xl font-bold tabular-nums">{data.totals.get(key) ?? 0}</dd>
       </div>)}
+      <div className="surface-card min-w-0 space-y-3 p-4">
+        <dt className="text-sm text-muted-foreground">New feedback in inbox</dt>
+        <dd className="text-3xl font-bold tabular-nums">{data.feedback}</dd>
+      </div>
     </dl>
     <section className="surface-card min-w-0 space-y-4 p-4 sm:p-6">
       <h2 className="text-lg font-semibold">Daily activity</h2>

@@ -9,6 +9,7 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/categories", label: "Categories" },
   { href: "/products", label: "Products" },
+  { href: "/feedback", label: "Feedback" },
 ];
 
 export function SiteHeader({ storeName }: { storeName: string }) {

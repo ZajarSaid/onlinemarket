@@ -31,9 +31,10 @@ export function productSlug(name: string, sequence = 1, fallback = "product") {
 }
 
 export const variantFields = z.object({
+  name: z.string().trim().min(1).max(100),
   colourLabel: z.string().trim().min(1).max(50),
-  sizeLabel: z.string().trim().max(30),
-  priceOverride: z.union([z.literal(""), price]),
+  sizeLabel: z.string().trim().min(1).max(30),
+  priceOverride: price,
   availability: stock,
 });
 

@@ -20,7 +20,8 @@ export async function cleanCatalogPhotos(publicId?: string) {
     });
     if (!lease.count) return;
     try {
-      if (await db.productImage.findUnique({ where: { publicId: job.publicId }, select: { id: true } })) {
+      const lookup = { where: { publicId: job.publicId }, select: { id: true } } as const;
+      if (await db.productImage.findUnique(lookup) || await db.variantImage.findUnique(lookup)) {
         throw new Error("Asset still attached.");
       }
       if (localImageKey(job.publicId)) {
