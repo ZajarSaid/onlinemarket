@@ -7,6 +7,11 @@ const batchSize = 2000;
 export async function pruneEngagement(now = new Date()) {
   const cutoff = new Date(now.getTime() - retentionDays * 86_400_000);
   return getDatabase().$transaction(async (tx) => {
+    const feedback = await tx.$executeRaw`
+      DELETE FROM "VisitorFeedback" WHERE id IN (
+        SELECT id FROM "VisitorFeedback" WHERE "createdAt" < ${cutoff} ORDER BY "createdAt", id LIMIT ${batchSize}
+      )
+    `;
     const submissions = await tx.$executeRaw`
       DELETE FROM "CustomerSubmission" WHERE id IN (
         SELECT id FROM "CustomerSubmission" WHERE "createdAt" < ${cutoff} ORDER BY "createdAt", id LIMIT ${batchSize}
@@ -22,6 +27,6 @@ export async function pruneEngagement(now = new Date()) {
         SELECT "scope", "subjectHash", "windowStart" FROM "RateLimitWindow" WHERE "expiresAt" < ${now} ORDER BY "expiresAt" LIMIT ${batchSize}
       )
     `;
-    return { submissions, interactions, rateWindows };
+    return { feedback, submissions, interactions, rateWindows };
   });
 }

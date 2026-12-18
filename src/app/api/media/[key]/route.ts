@@ -21,9 +21,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
     where: { publicId, product: publicProductWhere(settings.showSoldOut) },
     select: { id: true },
   });
-  if (!visible) {
+  const variant = !visible && await db.variantImage.findFirst({
+    where: { publicId, variant: { product: publicProductWhere(settings.showSoldOut) } },
+    select: { id: true },
+  });
+  if (!visible && !variant) {
     if (!await getOwnerSession(request.headers)) return missing();
-    if (!await db.productImage.findUnique({ where: { publicId }, select: { id: true } })) return missing();
+    const lookup = { where: { publicId }, select: { id: true } } as const;
+    if (!await db.productImage.findUnique(lookup) && !await db.variantImage.findUnique(lookup)) return missing();
   }
 
   const bytes = await loadLocalPhoto(key);

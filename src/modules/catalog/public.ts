@@ -34,13 +34,18 @@ const publicSelection = {
   category: { select: { slug: true, name: true } },
   variants: {
     orderBy: [{ colourKey: "asc" }, { sizeKey: "asc" }],
-    select: { id: true, colourKey: true, colourLabel: true, colourHex: true, sizeKey: true, sizeLabel: true, priceOverride: true, availability: true },
+    select: { id: true, name: true, colourKey: true, colourLabel: true, colourHex: true, sizeKey: true, sizeLabel: true, priceOverride: true, availability: true },
   },
 } satisfies Prisma.ProductSelect;
 
 const mediaSelect = { id: true, publicId: true, url: true, version: true, alt: true, width: true, height: true } satisfies Prisma.ProductImageSelect;
 
-type RawPublicProduct = Prisma.ProductGetPayload<{ select: typeof publicSelection }> & {
+const variantMedia = { id: true, publicId: true, url: true, version: true, width: true, height: true } satisfies Prisma.VariantImageSelect;
+type CatalogRow = Prisma.ProductGetPayload<{ select: typeof publicSelection }>;
+type RawPublicProduct = Omit<CatalogRow, "variants"> & {
+  variants: (CatalogRow["variants"][number] & {
+    image?: Prisma.VariantImageGetPayload<{ select: typeof variantMedia }> | null;
+  })[];
   images: Prisma.ProductImageGetPayload<{ select: typeof mediaSelect }>[];
 };
 
@@ -48,8 +53,12 @@ function projectProduct(row: RawPublicProduct) {
   return {
     ...row,
     basePrice: Number(row.basePrice),
-    variants: row.variants.map((variant) => ({
+    variants: row.variants.map(({ image, ...variant }) => ({
       ...variant,
+      image: image ? {
+        id: image.id, alt: variant.name ?? variant.colourLabel, width: image.width, height: image.height,
+        src: photoUrl(image, 1200), small: photoUrl(image, 440), medium: photoUrl(image, 760),
+      } : null,
       priceOverride: variant.priceOverride == null ? null : Number(variant.priceOverride),
     })),
     images: row.images.map((image) => ({
@@ -137,7 +146,14 @@ export const findPublicProduct = cache(async (slug: string) => {
   const settings = await publicSettings();
   const row = await getDatabase().product.findFirst({
     where: { ...publicProductWhere(settings.showSoldOut), slug },
-    select: { ...publicSelection, images: { orderBy: imageOrder, select: mediaSelect } },
+    select: {
+      ...publicSelection,
+      variants: {
+        ...publicSelection.variants,
+        select: { ...publicSelection.variants.select, image: { select: variantMedia } },
+      },
+      images: { orderBy: imageOrder, select: mediaSelect },
+    },
   });
   return row && projectProduct(row);
 });

@@ -8,13 +8,15 @@ import { SiteHeader } from "../src/components/storefront/site-header.tsx";
 import { SiteFooter } from "../src/components/storefront/site-footer.tsx";
 import { CategoryTiles } from "../src/components/storefront/category-tiles.tsx";
 import { ProductGrid } from "../src/components/storefront/product-grid.tsx";
-import { ProductDetail } from "../src/components/storefront/product-detail.tsx";
+import { ProductDetail, variantGallery } from "../src/components/storefront/product-detail.tsx";
 import { ProductContact } from "../src/components/storefront/engagement.tsx";
 import { GuestSubmission } from "../src/components/storefront/guest-submission.tsx";
 import { OwnerNavigation } from "../src/components/admin/owner-navigation.tsx";
 import { OwnerSignIn } from "../src/components/admin/owner-sign-in.tsx";
 import { SignOut } from "../src/components/admin/sign-out.tsx";
 import { CatalogForm } from "../src/components/admin/catalog-form.tsx";
+import { VariantForm } from "../src/components/admin/variant-form.tsx";
+import { VariantCarousel } from "../src/components/admin/variant-carousel.tsx";
 import { PhotoUpload } from "../src/components/admin/photo-upload.tsx";
 import { AdminHeading, StatusBadge, EmptyPanel } from "../src/components/admin/presentation.tsx";
 
@@ -71,13 +73,14 @@ test("contact controls follow settings and public/private submissions remain dis
   const contact = { productSlug: product.slug, phone: "", title: product.name, url: "https://example.test/products/fixture-bag" };
   assert.doesNotMatch(render(ProductContact, contact), /tel:/);
   assert.match(render(ProductContact, { ...contact, phone: props.phone }), /tel:\+255712345678/);
-  const inquiry = render(GuestSubmission, { productSlug: product.slug, kind: "INQUIRY" });
-  const comment = render(GuestSubmission, { productSlug: product.slug, kind: "COMMENT" });
-  for (const markup of [inquiry, comment]) {
-    for (const name of ["privateName", "phone", "message", "website"]) assert.ok(markup.includes('name="' + name + '"'));
-  }
-  assert.doesNotMatch(inquiry, /name="displayName"/);
-  assert.match(comment, /name="displayName"/);
+  assert.match(footer, /href="\/feedback"/);
+  const inquiry = render(GuestSubmission, { productSlug: product.slug });
+  for (const name of ["privateName", "phone", "message", "website"]) assert.ok(inquiry.includes('name="' + name + '"'));
+  assert.doesNotMatch(inquiry, /displayName|comment/i);
+  const feedback = render(GuestSubmission, { feedback: true });
+  for (const name of ["name", "contact", "message", "website"]) assert.ok(feedback.includes('name="' + name + '"'));
+  assert.doesNotMatch(feedback, /displayName|approval|productSlug|<input[^>]*required[^>]*name="contact"/);
+  assert.match(feedback, /Send feedback/);
 });
 
 test("owner sign-in and active navigation preserve the existing owner-only contract", () => {
@@ -109,7 +112,38 @@ test("admin confirmation and photo upload forms retain field contracts", () => {
   assert.match(form, /Cancel.*Remove photo/);
   assert.doesNotMatch(form, /name="confirm"/);
   const photo = (imageId) => renderToStaticMarkup(el(AppRouterContext.Provider, { value: {} }, el(PhotoUpload, { productId: "fixture", imageId })));
-  for (const name of ["productId", "photo", "alt"]) assert.ok(photo().includes('name="' + name + '"'));
+  for (const name of ["productId", "photo"]) assert.ok(photo().includes('name="' + name + '"'));
+  assert.match(photo(), /aria-haspopup="dialog".*Add photo/);
+  assert.match(photo(), /<dialog[^>]*aria-labelledby/);
+  assert.doesNotMatch(photo(), /name="alt"|name="imageId"/);
   assert.match(photo("fixture-image"), /name="imageId"/);
   assert.doesNotMatch(photo("fixture-image"), /name="alt"/);
+});
+
+test("variant forms open in dialogs and existing images can be kept", () => {
+  const modal = (variant) => renderToStaticMarkup(el(AppRouterContext.Provider, { value: {} }, el(VariantForm, { productId: "demo", variant })));
+  const add = modal();
+  assert.match(add, /aria-haspopup="dialog".*Add variant.*<dialog/);
+  assert.doesNotMatch(add, /<dialog[^>]* open/);
+  for (const field of ["name", "colourLabel", "sizeLabel", "priceOverride", "availability", "photo"]) {
+    const tag = add.match(new RegExp('<(?:input|select)[^>]*name="' + field + '"[^>]*>'))?.[0];
+    assert.ok(tag?.includes("required"), field);
+  }
+  const edit = modal({id:"one", name:"Navy", price:"500", hasImage:true, image:"/one.webp"});
+  assert.match(edit, /name="variantId" value="one"/);
+  assert.match(edit, /src="\/one.webp"/);
+  assert.doesNotMatch(edit.match(/<input[^>]*name="photo"[^>]*>/)[0], /required/);
+  const track = render(VariantCarousel, { count: 1, children: el("li", {}, "Navy") });
+  assert.match(track, /aria-roledescription="carousel"/);
+  assert.doesNotMatch(track, /Next variant/);
+});
+
+test("variant selection leads with the matching photo and preserves the original gallery", () => {
+  const image = { ...product.images[0], src: "/variant" };
+  const option = { ...product.variants[0], name: "Chestnut", image };
+  const item = { ...product, variants: [option, { ...option, id: "legacy", image: null }] };
+  assert.deepEqual(variantGallery(item, option.id).gallery, [image, ...product.images]);
+  assert.equal(variantGallery(item, "legacy").gallery, product.images);
+  assert.equal(variantGallery(item, "").gallery, product.images);
+  assert.match(render(ProductDetail, { product: item }), /Chestnut/);
 });
