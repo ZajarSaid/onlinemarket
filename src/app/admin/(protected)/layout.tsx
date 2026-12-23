@@ -18,9 +18,6 @@ export default async function OwnerLayout({ children }: { children: ReactNode })
         <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Workspace</p>
         <OwnerNavigation />
       </div>
-      <div className="border-t border-border pt-3">
-        <Link href="/store" className="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-primary hover:bg-muted"><StoreIcon name="arrow" className="size-5 shrink-0" />View storefront</Link>
-      </div>
     </aside>
     <div className="min-w-0">
       <header className="owner-header sticky top-0 z-30 -mt-3 bg-background pt-3 pb-3 sm:-mt-5 sm:pt-5 lg:-mt-6 lg:pt-6">

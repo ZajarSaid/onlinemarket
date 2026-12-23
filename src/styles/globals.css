@@ -249,12 +249,12 @@
   }
 }
 
-html:has(:is(.delete-dialog, .photo-dialog, .variant-dialog)[open]) {
+html:has(:is(.delete-dialog, .photo-dialog, .variant-dialog, .sign-out-dialog)[open]) {
   overflow: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.delete-dialog, .photo-dialog, .variant-dialog)[open] {
+  :is(.delete-dialog, .photo-dialog, .variant-dialog, .sign-out-dialog)[open] {
     animation: dialog-enter 160ms ease-out;
   }
 

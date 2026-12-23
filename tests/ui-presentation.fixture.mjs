@@ -91,7 +91,10 @@ test("owner sign-in and active navigation preserve the existing owner-only contr
   assert.match(login, /name="password"/);
   assert.match(login, /aria-label="Show password"/);
   assert.doesNotMatch(login, /register|Google|Apple/);
-  assert.match(render(SignOut, {}), /Sign out/);
+  const signOut = render(SignOut, {});
+  assert.match(signOut, /aria-haspopup="dialog"[^>]*>.*Sign out<\/button>/);
+  assert.match(signOut, /<dialog[^>]*aria-labelledby="sign-out-title".*Cancel<\/button>.*Sign out<\/button>.*<\/dialog>/);
+  assert.doesNotMatch(signOut, /<dialog[^>]*\sopen\b/);
   const nav = withPath(OwnerNavigation, {}, "/admin/products/fixture/edit");
   assert.match(nav, /aria-current="location"/);
   for (const path of ["products", "categories", "comments", "inquiries", "analytics", "settings"]) assert.ok(nav.includes("/admin/" + path));
