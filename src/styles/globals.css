@@ -3,6 +3,11 @@
 :root {
   color-scheme: light;
   --background: #FBFAF9;
+  --cream: #FFF7F1;
+  --ivory: #FFFCF8;
+  --milk: #F5E6DB;
+  --available-soft: #E5F5E8;
+  --sold-soft: #FDE9E6;
   --surface: #F8F6F4;
   --surface-raised: #FFFFFF;
   --foreground: #292524;
@@ -84,6 +89,64 @@
 }
 
 @layer components {
+  .customer-canvas {
+    --background: var(--cream);
+    --surface: var(--ivory);
+    --muted: var(--milk);
+    --border: color-mix(in srgb, var(--primary) 14%, var(--ivory));
+    --section-gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+    --panel-padding: clamp(1rem, 3vw, 2rem);
+    @apply dotted-canvas flex min-h-dvh min-w-0 flex-col;
+  }
+
+  .customer-canvas .page-container {
+    padding-inline: clamp(1rem, 5vw, 3.5rem);
+  }
+
+  .customer-canvas :is(h1, h2, h3) {
+    overflow-wrap: anywhere;
+    letter-spacing: -0.025em;
+  }
+
+  .customer-canvas .text-display {
+    font-size: clamp(2rem, 1.35rem + 2.5vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+
+  .customer-canvas .surface-card {
+    border-color: var(--border);
+    box-shadow: 0 2px 4px rgb(78 45 32 / 0.03), 0 8px 24px rgb(78 45 32 / 0.055);
+  }
+
+  .customer-canvas .ui-action {
+    min-inline-size: 2.75rem;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    border-radius: var(--radius-lg);
+  }
+
+  .customer-canvas .ui-control {
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 1px 3px rgb(78 45 32 / 0.05);
+  }
+
+  .customer-canvas :is(.ui-control, .ui-action):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--surface-raised);
+  }
+
+  .stock-badge {
+    @apply rounded-md px-2 py-1 text-xs font-bold text-success;
+    background-color: var(--available-soft);
+  }
+
+  .stock-badge[data-sold-out="true"] {
+    @apply text-destructive;
+    background-color: var(--sold-soft);
+  }
+
   .surface-card {
     @apply rounded-xl border border-transparent bg-card shadow-card;
   }
@@ -203,4 +266,13 @@ html:has(:is(.delete-dialog, .photo-dialog, .variant-dialog)[open]) {
 
 html:has(.owner-header) {
   scroll-padding-block-start: 8rem;
+}
+
+@layer components {
+  .welcome-flag {
+    width: 1.375rem;
+    aspect-ratio: 3 / 2;
+    border-radius: 2px;
+    background: linear-gradient(to bottom right, #1eb53a 38%, #fcd116 38% 41%, black 41% 59%, #fcd116 59% 62%, #00a3dd 62%);
+  }
 }

@@ -16,6 +16,13 @@ function luminance(name) {
 }
 
 const pairs = [
+  ["foreground", "cream", 4.5],
+  ["primary", "milk", 4.5],
+  ["muted-foreground", "ivory", 4.5],
+  ["input", "ivory", 3],
+  ["ring", "cream", 3],
+  ["success", "available-soft", 4.5],
+  ["destructive", "sold-soft", 4.5],
   ["foreground", "background", 4.5],
   ["muted-foreground", "background", 4.5],
   ["primary-foreground", "primary", 4.5],

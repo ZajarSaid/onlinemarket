@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import { test } from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -39,7 +40,7 @@ test("storefront navigation and GET search retain links and section indication",
   assert.match(markup, /action="\/products" method="get"/);
   assert.match(markup, /name="q"/);
   assert.match(markup, /aria-current="location"/);
-  for (const path of ["/", "/categories", "/products"]) assert.ok(markup.includes('href="' + path + '"'));
+  for (const path of ["/store", "/categories", "/products"]) assert.ok(markup.includes('href="' + path + '"'));
 });
 
 test("public category and product cards use actual names, routes and prices", () => {
@@ -73,7 +74,7 @@ test("contact controls follow settings and public/private submissions remain dis
   const contact = { productSlug: product.slug, phone: "", title: product.name, url: "https://example.test/products/fixture-bag" };
   assert.doesNotMatch(render(ProductContact, contact), /tel:/);
   assert.match(render(ProductContact, { ...contact, phone: props.phone }), /tel:\+255712345678/);
-  assert.match(footer, /href="\/feedback"/);
+  assert.match(footer, /href="\/store#feedback"/);
   const inquiry = render(GuestSubmission, { productSlug: product.slug });
   for (const name of ["privateName", "phone", "message", "website"]) assert.ok(inquiry.includes('name="' + name + '"'));
   assert.doesNotMatch(inquiry, /displayName|comment/i);
@@ -162,4 +163,66 @@ test("available photos appear alongside the cover and selected variants open wit
   const selected = render(ProductDetail, { product: item, initialVariant: option.id });
   assert.match(selected, /href="\/navy"/);
   assert.match(selected, /32,000/);
+});
+
+test("welcome offers two independent storefront links and collects no data before launch", async () => {
+  // Load Next's CommonJS image export consistently when running this fixture directly.
+  const { WelcomePage } = createRequire(import.meta.url)("../src/components/welcome/welcome-page.tsx");
+  const markup = render(WelcomePage, {});
+  assert.equal(markup.match(/href="\/store"/g)?.length, 2);
+  assert.match(markup, /Skip for now/);
+  assert.match(markup, /Continue without subscribing/);
+  assert.match(markup, /<fieldset disabled/);
+  assert.match(markup, /type="checkbox"/);
+  assert.doesNotMatch(markup, / checked|<form/);
+  assert.match(markup, /welcome-model.webp/);
+  assert.match(render(SiteFooter, { name: "Shop", phone: "", whatsapp: "", description: "" }), /href="\/welcome"/);
+});
+
+test("skip stores only a preference and tolerates blocked cookies", async () => {
+  const { rememberSkip } = await import("../src/components/welcome/preference.ts");
+  try {
+    globalThis.location = { protocol: "https:" };
+    globalThis.document = {};
+    rememberSkip();
+    assert.match(document.cookie, /^onlinemarket_welcome_v1=skipped; Path=\/; Max-Age=31536000; SameSite=Lax; Secure$/);
+    Object.defineProperty(document, "cookie", { set() { throw new Error("Blocked"); } });
+    assert.doesNotThrow(rememberSkip);
+  } finally {
+    delete globalThis.document;
+    delete globalThis.location;
+  }
+});
+
+test("storefront contacts, categories, freshness and variant controls use real props", async () => {
+  const { CategoryNavigation } = await import("../src/components/storefront/category-navigation.tsx");
+  const header = withPath(SiteHeader, { storeName: "Fixture", phone: "+255711111111", whatsapp: "+255722222222" }, "/store");
+  assert.match(header, /href="tel:\+255711111111"/);
+  assert.match(header, /href="https:\/\/wa.me\/255722222222"/);
+  assert.doesNotMatch(withPath(SiteHeader, { storeName: "Fixture" }, "/store"), /Contact Us/);
+  const nav = render(CategoryNavigation, { categories: [product.category], selected: "bags" });
+  assert.match(nav, /href="\/store"/);
+  assert.match(nav, /<a (?=[^>]*aria-current="page")(?=[^>]*href="\/categories\/bags")/);
+  const card = render(ProductGrid, { products: [{ ...product, isNew: true, variants: [{ ...product.variants[0], image: { small: "/variant", thumb: "/variant-thumb" } }] }] });
+  assert.match(card, />New</);
+  assert.match(card, /Show cover photo/);
+  assert.match(card, /src="\/variant-thumb"/);
+  assert.match(card, />Available</);
+  assert.doesNotMatch(render(ProductGrid, { products: [product] }), />New</);
+});
+
+test("store search keeps the selected filters and feedback targets the private form", async () => {
+  const { SearchParamsContext } = await import("next/dist/shared/lib/hooks-client-context.shared-runtime.js");
+  const { FeedbackSection } = await import("../src/components/storefront/feedback-section.tsx");
+  const markup = renderToStaticMarkup(el(SearchParamsContext.Provider, { value: new URLSearchParams("q=shirt&size=m") },
+    el(PathnameContext.Provider, { value: "/store" }, el(SiteHeader, { storeName: "Shop" }))));
+  assert.equal(markup.match(/type="search"/g)?.length, 1);
+  assert.match(markup, /action="\/store#all-products"/);
+  assert.match(markup, /value="shirt"/);
+  assert.match(markup, /name="size" value="m"/);
+  assert.doesNotMatch(markup, /feedback/i);
+  const section = render(FeedbackSection, {});
+  assert.match(section, /<details id="feedback"[^>]*>\s*<summary[^>]*>.*Give feedback.*<\/summary>.*<form/s);
+  assert.doesNotMatch(section, /<details[^>]*\sopen\b/);
+  assert.match(section, /Send feedback/);
 });
