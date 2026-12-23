@@ -1,3 +1,4 @@
+import { CreateDialog } from "./create-dialog";
 import { CatalogForm } from "./catalog-form";
 import { CheckField, SelectField, TextAreaField, TextField } from "./fields";
 import { saveCategory, saveProduct } from "@/modules/catalog/actions";
@@ -6,16 +7,23 @@ type Category = { id: string; name: string; description: string; sortOrder: numb
 type Product = { id: string; name: string; description: string; categoryId: string; basePrice: string; availability: string };
 
 export function CategoryEditor({ category }: { category?: Category }) {
-  return <CatalogForm action={saveCategory.bind(null, category?.id ?? null)} button={category ? "Save category" : "Create category"}>
+  const fields = <CategoryEditorFields category={category} />;
+  return category
+    ? <CatalogForm action={saveCategory.bind(null, category.id)} button="Save category">{fields}</CatalogForm>
+    : <CreateDialog item="category" action={saveCategory.bind(null, null)}>{fields}</CreateDialog>;
+}
+
+function CategoryEditorFields({ category }: { category?: Category }) {
+  return <>
     <TextField label="Category name" name="name" required maxLength={100} defaultValue={category?.name} />
     <TextAreaField label="Description" name="description" maxLength={500} defaultValue={category?.description} />
     <TextField label="Sort order" name="sortOrder" type="number" min={0} max={9999} required defaultValue={category?.sortOrder ?? 0} />
     <CheckField name="isVisible" defaultChecked={category?.isVisible ?? true}>Show this category in the storefront</CheckField>
-  </CatalogForm>;
+  </>;
 }
 
 export function ProductEditor({ product, categories }: { product?: Product; categories: Pick<Category, "id" | "name" | "isVisible">[] }) {
-  return <CatalogForm action={saveProduct.bind(null, product?.id ?? null)} button={product ? "Save product" : "Create draft"}>
+  const fields = <>
     <TextField label="Product name" name="name" required maxLength={120} defaultValue={product?.name} />
     <SelectField label="Category" name="categoryId" required defaultValue={product?.categoryId ?? ""}>
       <option value="" disabled>Choose a category</option>
@@ -26,7 +34,12 @@ export function ProductEditor({ product, categories }: { product?: Product; cate
       <TextField label="Base price (TZS)" name="basePrice" inputMode="decimal" required defaultValue={product?.basePrice} />
       <Availability value={product?.availability} />
     </div>
-  </CatalogForm>;
+  </>;
+  return product
+    ? <CatalogForm action={saveProduct.bind(null, product.id)} button="Save product">{fields}</CatalogForm>
+    : <CreateDialog item="product" action={saveProduct.bind(null, null)}
+        firstCategory={categories.length === 0 ? <CategoryEditorFields /> : null}
+        categoryAction={saveCategory.bind(null, null)}>{fields}</CreateDialog>;
 }
 
 function Availability({ value }: { value?: string }) {

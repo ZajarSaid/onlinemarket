@@ -1,3 +1,4 @@
+import { CategoryEditor } from "@/components/admin/catalog-editors";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { AdminHeading, EmptyPanel, StatusBadge } from "@/components/admin/presentation";
@@ -12,7 +13,7 @@ export default async function CategoriesPage() {
     include: { _count: { select: { products: true } } },
   });
   return <div className="space-y-6">
-    <AdminHeading title="Categories" description="Organize products and manage category visibility." action={<ButtonLink><Link href="/admin/categories/new"><StoreIcon name="plus" className="size-4" /> New category</Link></ButtonLink>} />
+    <AdminHeading title="Categories" description="Organize products and manage category visibility." action={<CategoryEditor />} />
     {!categories.length ? <EmptyPanel title="No categories yet" description="Create a category before adding products." /> :
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {categories.map((category) => <li key={category.id} className="surface-card flex min-w-0 flex-col gap-3 p-4">

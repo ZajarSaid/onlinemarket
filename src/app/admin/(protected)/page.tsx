@@ -1,7 +1,7 @@
+import { ProductEditor } from "@/components/admin/catalog-editors";
 import Link from "next/link";
 import { requireOwner } from "@/server/auth/require-owner";
 import { getDatabase } from "@/server/db/client";
-import { ButtonLink } from "@/components/ui/button";
 import { StoreIcon } from "@/components/storefront/store-icon";
 import { StorefrontHeroArt } from "@/components/storefront/hero-art";
 
@@ -14,7 +14,7 @@ export default async function OwnerWorkspace() {
     select: { id: true, createdAt: true, product: { select: { name: true } } },
   };
   const [categories, products, published, soldOut, newInquiries, feedbackCount, inquiries, comments] = await Promise.all([
-    db.category.count(),
+    db.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, isVisible: true } }),
     db.product.count(),
     db.product.count({ where: { publicationState: "PUBLISHED" } }),
     db.product.count({ where: {
@@ -34,7 +34,7 @@ export default async function OwnerWorkspace() {
   });
 
   const metrics = [
-    { value: categories, label: "Categories", icon: "tag", description: "All catalog categories" },
+    { value: categories.length, label: "Categories", icon: "tag", description: "All catalog categories" },
     { value: products, label: "Products", icon: "bag", description: "All catalog products" },
     { value: published, label: "Published", icon: "check", description: "Products marked published" },
     { value: soldOut, label: "Sold out", icon: "tag", description: "Published products" },
@@ -80,7 +80,7 @@ export default async function OwnerWorkspace() {
       <div className="min-w-0">
         <h2 id="grow-store" className="text-2xl font-bold">Grow your store</h2>
         <p className="mt-2 max-w-prose text-sm text-muted-foreground">Keep your collection fresh by adding new clothing and accessories.</p>
-        <div className="mt-5"><ButtonLink><Link href="/admin/products/new"><StoreIcon name="plus" className="size-4" /> Add product</Link></ButtonLink></div>
+        <div className="mt-5"><ProductEditor categories={categories} /></div>
       </div>
       <div className="hidden md:block"><StorefrontHeroArt /></div>
     </section>

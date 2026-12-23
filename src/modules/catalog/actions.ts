@@ -10,9 +10,9 @@ import { getDatabase } from "@/server/db/client";
 import { audit, CatalogError, imageOrder, lockProduct, SETTINGS_ID } from "./store";
 import { categoryFields, identifier, productFields, productSlug, publication, settingsFields } from "./validation";
 
-type Result = { error?: string; success?: string };
+type Result = { createdId?: string; error?: string; success?: string };
 
-async function change(work: (actor: string) => Promise<string | void>): Promise<Result> {
+async function change(work: (actor: string) => Promise<string | { createdId: string } | void>): Promise<Result> {
   const owner = await requireOwner();
   let destination;
   try {
@@ -30,7 +30,8 @@ async function change(work: (actor: string) => Promise<string | void>): Promise<
   }
 
   revalidatePath("/", "layout");
-  if (destination) redirect(destination);
+  if (typeof destination === "string") redirect(destination);
+  if (destination) return destination;
   return { success: "Saved." };
 }
 
@@ -53,7 +54,7 @@ export async function saveCategory(id: string | null, _state: Result, form: Form
       await audit(tx, actor, id ? "category.updated" : "category.created", "category", row.id);
       return row;
     });
-    if (!id) return "/admin/categories/" + category.id + "/edit";
+    if (!id) return { createdId: category.id };
   });
 }
 
@@ -102,7 +103,7 @@ export async function saveProduct(id: string | null, _state: Result, form: FormD
       await audit(tx, actor, id ? "product.updated" : "product.created", "product", row.id);
       return row;
     });
-    if (!id) return "/admin/products/" + product.id + "/edit";
+    if (!id) return { createdId: product.id };
   });
 }
 

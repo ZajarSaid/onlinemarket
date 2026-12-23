@@ -174,11 +174,13 @@ test("welcome offers two independent storefront links and collects no data befor
   const markup = render(WelcomePage, {});
   assert.equal(markup.match(/href="\/store"/g)?.length, 2);
   assert.match(markup, /Skip for now/);
-  assert.match(markup, /Continue without subscribing/);
+  assert.match(markup, /Continue without sharing my number/);
   assert.match(markup, /<fieldset disabled/);
   assert.match(markup, /type="checkbox"/);
   assert.doesNotMatch(markup, / checked|<form/);
-  assert.match(markup, /welcome-model.webp/);
+  assert.match(markup, /modern-onboarding.png/);
+  const header = withPath(SiteHeader, { storeName: "Shop" }, "/store");
+  assert.match(header, /href="\/welcome"[^>]*>Product updates<\/a>/);
   assert.match(render(SiteFooter, { name: "Shop", phone: "", whatsapp: "", description: "" }), /href="\/welcome"/);
 });
 
@@ -228,4 +230,24 @@ test("store search keeps the selected filters and feedback targets the private f
   assert.match(section, /<details id="feedback"[^>]*>\s*<summary[^>]*>.*Give feedback.*<\/summary>.*<form/s);
   assert.doesNotMatch(section, /<details[^>]*\sopen\b/);
   assert.match(section, /Send feedback/);
+});
+
+test("admin creation uses closed dialogs with item-specific forms", async () => {
+  const { CreateDialog } = await import("../src/components/admin/create-dialog.tsx");
+  const action = async () => ({ createdId: "fixture" });
+  const category = el("input", { name: "categoryName" });
+  const product = { item: "product", action, categoryAction: action, children: el("input", { name: "productName" }) };
+  for (const [props, field, submit] of [
+    [{ ...product, firstCategory: null }, "productName", "Create draft"],
+    [{ ...product, firstCategory: category }, "categoryName", "Create category"],
+    [{ item: "category", children: category, action }, "categoryName", "Create category"],
+  ]) {
+    const markup = render(CreateDialog, props);
+    assert.match(markup, /aria-haspopup="dialog"/);
+    assert.match(markup, /<dialog[^>]*aria-labelledby=/);
+    assert.doesNotMatch(markup, /<dialog[^>]*\sopen\b|href="[^"]*\/new"/);
+    assert.ok(markup.includes('name="' + field + '"'));
+    assert.ok(markup.includes(submit));
+    assert.match(markup, /Cancel/);
+  }
 });

@@ -1,3 +1,4 @@
+import { ProductEditor } from "@/components/admin/catalog-editors";
 import { imageOrder } from "@/modules/catalog/store";
 import { photoUrl } from "@/server/images/cloudinary";
 import Link from "next/link";
@@ -10,13 +11,17 @@ import { formatPrice, isAvailable } from "@/modules/catalog/rules";
 
 export default async function ProductsPage() {
   await requireOwner();
-  const products = await getDatabase().product.findMany({
+  const db = getDatabase();
+  const [categories, products] = await Promise.all([
+    db.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, isVisible: true } }),
+    db.product.findMany({
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
     include: {
       images: { orderBy: imageOrder, take: 1, select: { publicId: true, version: true, url: true } },
       variants: { select: { availability: true } }, category: { select: { name: true } } },
-  });
-  const add = <ButtonLink><Link href="/admin/products/new"><StoreIcon name="plus" className="size-4" /> New product</Link></ButtonLink>;
+    }),
+  ]);
+  const add = <ProductEditor categories={categories} />;
   return <div className="space-y-6">
     <AdminHeading title="Products" description="Manage your catalog, prices, photos and publication status." action={add} />
     {!products.length ? <EmptyPanel title="No products yet" description="Add your first product to start building the catalog." /> :
