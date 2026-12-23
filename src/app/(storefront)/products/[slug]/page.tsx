@@ -30,9 +30,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
   return <div className="page-container space-y-6 py-8 sm:py-12">
     <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground"><Link href="/products" className="inline-flex min-h-11 items-center rounded-md font-semibold text-primary hover:underline">Products</Link><StoreIcon name="arrow" className="size-4 shrink-0" /><Link href={"/categories/" + product.category.slug} className="inline-flex min-h-11 min-w-0 items-center rounded-md font-semibold text-primary [overflow-wrap:anywhere] hover:underline">{product.category.name}</Link></nav>
     <TrackView type="PRODUCT_VIEW" slug={product.slug} />
-    <ProductDetail key={product.slug + initialVariant} initialVariant={initialVariant} product={product}>
+    <ProductDetail key={`detail:${product.slug}:${initialVariant}`} initialVariant={initialVariant} product={product}>
       <ProductContact productSlug={product.slug} phone={settings.phone} title={product.name} url={siteUrl("/products/" + product.slug)} />
     </ProductDetail>
-    <GuestSubmission key={product.slug} productSlug={product.slug} />
+    <GuestSubmission key={`inquiry:${product.slug}`} productSlug={product.slug} />
   </div>;
 }

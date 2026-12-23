@@ -19,7 +19,7 @@ export default async function OwnerLayout({ children }: { children: ReactNode })
         <OwnerNavigation />
       </div>
       <div className="border-t border-border pt-3">
-        <Link href="/" className="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-primary hover:bg-muted"><StoreIcon name="arrow" className="size-5 shrink-0" />View storefront</Link>
+        <Link href="/store" className="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-primary hover:bg-muted"><StoreIcon name="arrow" className="size-5 shrink-0" />View storefront</Link>
       </div>
     </aside>
     <div className="min-w-0">

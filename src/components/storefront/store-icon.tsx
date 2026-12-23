@@ -1,9 +1,13 @@
 import type { ReactNode, SVGProps } from "react";
 
-type IconName = "brand" | "search" | "arrow" | "tag" | "bag" | "shirt" | "trousers" | "photo" | "phone" | "chat" | "up" | "filter" | "chevron" | "share" | "check" | "lock" | "dashboard" | "chart" | "settings" | "inbox" | "mail" | "eye" | "eye-off" | "logout" | "plus" | "user";
+type IconName = "bell" | "delivery" | "shield" | "grid" | "brand" | "search" | "arrow" | "tag" | "bag" | "shirt" | "trousers" | "photo" | "phone" | "chat" | "up" | "filter" | "chevron" | "share" | "check" | "lock" | "dashboard" | "chart" | "settings" | "inbox" | "mail" | "eye" | "eye-off" | "logout" | "plus" | "user";
 
 export function StoreIcon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconName }) {
   const shapes: Record<IconName, ReactNode> = {
+    bell: <path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zm5 10a2.5 2.5 0 0 0 4 0"/>,
+    delivery: <><path d="M5 17H2V5h12v12H9m5-9h4l4 5v4h-2m-4 0h-2"/><circle cx="7" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></>,
+    shield: <><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5z"/><path d="m8 11 3 3 5-5"/></>,
+    grid: <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>,
     brand: <><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10M7.5 4.5l9 5"/></>,
     search: <><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></>,
     arrow: <path d="M4 12h15m-6-6 6 6-6 6"/>,

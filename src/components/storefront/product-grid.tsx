@@ -7,7 +7,7 @@ import { formatPrice, isAvailable, priceRange, variantIsAvailable } from "@/modu
 import { StoreIcon } from "./store-icon";
 
 export function ProductGrid({ products }: { products: PublicProduct[] }) {
-  return <ul className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+  return <ul className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
     {products.map((product) => <ProductCard key={product.slug} product={product} />)}
   </ul>;
 }
@@ -22,11 +22,12 @@ function ProductCard({ product }: { product: PublicProduct }) {
   const available = isAvailable(product);
   const href = "/products/" + product.slug + (selected ? "?variant=" + encodeURIComponent(selected.id) : "");
   return <li className="surface-card group relative flex min-w-0 flex-col hover:bg-raised motion-safe:transition-colors">
-    <div className="aspect-[4/5] overflow-hidden rounded-t-xl bg-muted">
+    <div className="relative aspect-[5/4] overflow-hidden rounded-t-xl bg-muted">
+      {product.isNew && <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">New</span>}
       {/* Cloudinary provides responsive sizes with format and quality negotiation. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {photo ? <img src={photo.small} srcSet={photo.small + " 440w, " + photo.medium + " 760w"}
-        sizes="(max-width: 359px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
+        sizes="(max-width: 359px) 100vw, (max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
         alt={photo.alt} width={photo.width} height={photo.height} loading="lazy"
         className="h-full w-full object-cover outline outline-black/10 -outline-offset-1 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:scale-[1.02]" />
         : <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground"><StoreIcon name="photo" className="size-8" /><span className="text-xs">No photo</span></div>}
@@ -49,13 +50,11 @@ function ProductCard({ product }: { product: PublicProduct }) {
       })}
     </div>}
     <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
-      <p className="text-xs font-medium text-muted-foreground [overflow-wrap:anywhere]">{product.category.name}</p>
       <h3 className="font-semibold leading-snug [overflow-wrap:anywhere] group-hover:underline underline-offset-4"><Link href={href} className="after:absolute after:inset-0 after:rounded-xl">{product.name}</Link></h3>
       {selected && <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{[selected.name || selected.colourLabel, selected.sizeLabel].filter(Boolean).join(" / ")}</p>}
-      <p aria-live="polite" className="mt-auto font-bold tabular-nums [overflow-wrap:anywhere]">{!selected && price.min !== price.max && "From "}{formatPrice(selected ? selected.priceOverride ?? product.basePrice : price.min)}</p>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={"rounded-md bg-muted px-2 py-1 text-xs font-bold " + (available ? "text-success" : "text-warning")}>{available ? "Available" : "Sold out"}</span>
-        <span aria-hidden="true" className="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-primary group-hover:bg-primary group-hover:text-primary-foreground motion-safe:transition-colors"><StoreIcon name="arrow" className="size-4" /></span>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+        <p aria-live="polite" className="text-sm font-bold text-primary-hover tabular-nums [overflow-wrap:anywhere]">{!selected && price.min !== price.max && "From "}{formatPrice(selected ? selected.priceOverride ?? product.basePrice : price.min)}</p>
+        <span className="stock-badge" data-sold-out={!available}>{available ? "Available" : "Sold out"}</span>
       </div>
     </div>
   </li>;

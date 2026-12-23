@@ -26,6 +26,7 @@ export function publicProductWhere(showSoldOut: boolean): Prisma.ProductWhereInp
 }
 
 const publicSelection = {
+  publishedAt: true,
   slug: true,
   name: true,
   description: true,
@@ -60,6 +61,7 @@ function variantPhoto(image: Prisma.VariantImageGetPayload<{ select: typeof vari
 function projectProduct(row: RawPublicProduct) {
   return {
     ...row,
+    isNew: Boolean(row.publishedAt && row.publishedAt.getTime() >= Date.now() - 14 * 86400000),
     basePrice: Number(row.basePrice),
     variants: row.variants.map(({ image, ...variant }) => ({
       ...variant,

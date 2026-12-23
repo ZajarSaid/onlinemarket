@@ -1,47 +1,63 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { StoreIcon } from "./store-icon";
 import { Input } from "@/components/ui/input";
 
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/categories", label: "Categories" },
+  { href: "/store", label: "Home" },
   { href: "/products", label: "Products" },
-  { href: "/feedback", label: "Feedback" },
+  { href: "/categories", label: "Categories" },
 ];
 
-export function SiteHeader({ storeName }: { storeName: string }) {
+export function SiteHeader({ storeName, phone, whatsapp }: { storeName: string; phone?: string; whatsapp?: string }) {
+  const contact = whatsapp ? "https://wa.me/" + whatsapp.slice(1) : phone ? "tel:" + phone : null;
   const pathname = usePathname();
+  const search = useSearchParams();
+  const query = search?.get("q") ?? "";
+  const catalog = pathname === "/store" || pathname === "/products" || /^\/categories\/[^/]+$/.test(pathname);
+  const searchAction = catalog ? pathname + "#all-products" : "/products";
 
   return (
-    <header id="storefront-top" className="page-container pt-3 sm:pt-5">
-      <div className="surface-card grid items-center gap-x-6 gap-y-2 px-3 py-2.5 sm:px-5 md:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(14rem,1fr)]">
-        <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2 rounded-md text-lg font-bold text-primary [overflow-wrap:anywhere] sm:text-xl">
-          <StoreIcon name="brand" className="size-7 shrink-0" />
+    <header id="storefront-top">
+      <div className="bg-primary-hover text-xs font-medium text-primary-foreground">
+        <div className="page-container flex flex-wrap items-center justify-between gap-x-4 py-1">
+          <span className="flex min-h-7 items-center gap-2"><StoreIcon name="delivery" className="size-4" />Delivery available<span className="hidden sm:inline">&middot; Quality products &middot; Affordable prices</span></span>
+          {phone && <a className="inline-flex min-h-7 items-center gap-1 hover:underline" href={"tel:" + phone}><StoreIcon name="phone" className="size-4" />{phone}</a>}
+        </div>
+      </div>
+      <div className="page-container flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
+        <Link href="/store" className="flex min-h-11 min-w-0 items-center gap-2 rounded-md text-lg font-bold text-primary [overflow-wrap:anywhere] sm:text-xl">
+          <StoreIcon name="bag" className="size-7 shrink-0" />
           <span className="min-w-0">{storeName}</span>
         </Link>
-        <nav aria-label="Storefront" className="flex min-w-0 flex-wrap gap-1">
+        <nav aria-label="Storefront" className="order-last flex w-full flex-wrap justify-center lg:order-none lg:w-auto">
           {links.map(({ href, label }) => {
             const current = pathname === href;
-            const inSection = current || (href !== "/" && pathname.startsWith(href + "/"));
+            const inSection = current || (href !== "/store" && pathname.startsWith(href + "/"));
             return (
               <Link key={href} href={href} aria-current={current ? "page" : inSection ? "location" : undefined}
-                data-active={inSection} className="storefront-nav-link">
+                data-active={inSection} className="storefront-nav-link px-2 text-xs min-[390px]:text-sm xl:px-3">
                 {label}
               </Link>
             );
           })}
         </nav>
-        <form action="/products" method="get" role="search" aria-label="Search the catalog" className="flex min-w-0 items-center gap-1 md:col-span-2 lg:col-span-1">
-          <label className="relative min-w-0 flex-1">
+        <form key={pathname + query} action={searchAction} method="get" role="search" aria-label="Search the catalog" className="relative order-3 flex w-full min-w-0 items-center sm:order-none sm:w-auto sm:max-w-xs sm:flex-1">
+          {catalog && ["sort", "colour", "size"].map((name) => {
+            const value = search?.get(name);
+            return value ? <input key={name} type="hidden" name={name} value={value} /> : null;
+          })}
+          <label className="min-w-0 flex-1">
             <span className="sr-only">Search products</span>
-            <StoreIcon name="search" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input name="q" type="search" maxLength={100} placeholder="Search products" className="ps-9" />
+            <Input defaultValue={query} name="q" type="search" maxLength={100} placeholder="Search products" className="pe-11" />
           </label>
-          <button type="submit" className="min-h-11 shrink-0 rounded-md px-3 text-sm font-semibold text-primary hover:bg-muted">Search</button>
+          <button type="submit" aria-label="Search" className="absolute right-0 grid size-11 place-items-center rounded-lg text-primary hover:bg-muted"><StoreIcon name="search" className="size-5" /></button>
         </form>
+        {contact && <a href={contact} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">
+          <StoreIcon name={whatsapp ? "chat" : "phone"} className="size-4" />Contact Us
+        </a>}
       </div>
     </header>
   );
