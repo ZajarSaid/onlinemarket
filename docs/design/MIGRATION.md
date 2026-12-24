@@ -1,5 +1,13 @@
 # Chocolate design migration
 
+### Sticky storefront header
+
+Keep both bars together in SiteHeader. Measure their combined height for anchor navigation and move the footer's return target to the storefront layout. Verify scrolling and anchor clearance at narrow and wide widths. No service, dependency, contact or authorization changes.
+
+### Storefront delivery announcement
+
+The approved header change uses the existing truck, React state and global CSS. Keep contact links stationary and preserve their visibility rules. No new dependencies, data access or authorization changes. Verify a continuous leftward loop, keyboard pause and resume, a single accessible message, static reduced motion and no page overflow on phones or desktop.
+
 Phase 1 audit and Phase 2 foundation | 12 December 2026 | page migrations pending
 
 ## Baseline and findings
@@ -151,3 +159,5 @@ Use the isolated development environment with synthetic records only. Run npm ru
 
 ### Welcome refresh
 Use modern-onboarding.png for the optional phone screen and add Product updates to the shared storefront header. Reuse Next Image, existing controls and the explicit /welcome route. Both skip links must reach /store, and the preference cookie must never prevent a direct return. Keep consent unchecked and collection disabled. No account, database, API or dependency changes. Check narrow and wide layouts and navigation.
+Verification for the delivery announcement — lint, typecheck and 67 tests passed. An isolated Edge render with sample phone data at 320, 390, 768 and 1440 px confirmed no horizontal overflow or contact overlap, pause/resume and reduced-motion fallback. Full storefront and physical devices were not tested.
+Sticky header checks passed — lint, typecheck and 67 tests. Isolated Edge frames at 320, 390, 768 and 1440 px kept both bars at the top, cleared anchor targets and returned to scroll position zero. At 320 px the sample header wrapped to 285 px tall.

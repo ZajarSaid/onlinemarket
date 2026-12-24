@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLayoutEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { StoreIcon } from "./store-icon";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,32 @@ const links = [
   { href: "/welcome", label: "Product updates" },
 ];
 
+function DeliveryAnnouncement() {
+  const [paused, setPaused] = useState(false);
+  const message = "Delivery available · Quality products · Affordable prices";
+
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-2">
+      <div className="flex min-w-0 flex-1 overflow-hidden" data-paused={paused}>
+        {[0, 1, 2].map((copy) => (
+          <span key={copy} aria-hidden={copy !== 0}
+            className="delivery-message flex items-center gap-2 motion-safe:min-w-1/2 motion-safe:shrink-0 motion-safe:whitespace-nowrap motion-safe:pr-12 motion-reduce:aria-hidden:hidden">
+            <StoreIcon name="delivery" className="size-4 shrink-0 -scale-x-100" />
+            {message}
+          </span>
+        ))}
+      </div>
+      <button type="button" aria-label={paused ? "Resume announcement" : "Pause announcement"}
+        onClick={() => setPaused(!paused)}
+        className="grid size-7 shrink-0 place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-current motion-reduce:hidden">
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-current">
+          <path d={paused ? "M4 2v12l10-6z" : "M3 2h3v12H3zM10 2h3v12h-3z"} />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 export function SiteHeader({ storeName, phone, whatsapp }: { storeName: string; phone?: string; whatsapp?: string }) {
   const contact = whatsapp ? "https://wa.me/" + whatsapp.slice(1) : phone ? "tel:" + phone : null;
   const pathname = usePathname();
@@ -19,12 +46,29 @@ export function SiteHeader({ storeName, phone, whatsapp }: { storeName: string; 
   const query = search?.get("q") ?? "";
   const catalog = pathname === "/store" || pathname === "/products" || /^\/categories\/[^/]+$/.test(pathname);
   const searchAction = catalog ? pathname + "#all-products" : "/products";
+  const header = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const element = header.current;
+    if (!element) return;
+
+    // The navigation wraps as the viewport, store name or text size changes.
+    const root = document.documentElement;
+    const measure = () => root.style.setProperty("--storefront-header-height", `${element.offsetHeight}px`);
+    const observer = new ResizeObserver(measure);
+    measure();
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--storefront-header-height");
+    };
+  }, []);
 
   return (
-    <header id="storefront-top">
+    <header ref={header} className="sticky top-0 z-30 shrink-0 border-b border-border bg-background">
       <div className="bg-primary-hover text-xs font-medium text-primary-foreground">
         <div className="page-container flex flex-wrap items-center justify-between gap-x-4 py-1">
-          <span className="flex min-h-7 items-center gap-2"><StoreIcon name="delivery" className="size-4" />Delivery available<span className="hidden sm:inline">&middot; Quality products &middot; Affordable prices</span></span>
+          <DeliveryAnnouncement />
           {phone && <a className="inline-flex min-h-7 items-center gap-1 hover:underline" href={"tel:" + phone}><StoreIcon name="phone" className="size-4" />{phone}</a>}
         </div>
       </div>

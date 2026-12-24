@@ -67,6 +67,10 @@
 }
 
 @layer base {
+  html:has(#storefront-top) {
+    scroll-padding-block-start: var(--storefront-header-height, 12rem);
+  }
+
   html:has(.whatsapp-contact) {
     scroll-padding-block-end: calc(5rem + env(safe-area-inset-bottom));
   }
@@ -197,6 +201,18 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    @keyframes delivery-scroll {
+      to { transform: translateX(-100%); }
+    }
+
+    .delivery-message {
+      animation: delivery-scroll 16s linear infinite;
+    }
+
+    [data-paused="true"] > .delivery-message {
+      animation-play-state: paused;
+    }
+
     .storefront-nav-link {
       transition: background-color 120ms ease-out, color 120ms ease-out, scale 120ms ease-out;
     }

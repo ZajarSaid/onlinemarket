@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function StorefrontLayout({ children }: { children: ReactNode }) {
   const settings = await publicSettings();
-  return <div className="customer-canvas">
+  return <div id="storefront-top" className="customer-canvas">
     <SiteHeader storeName={settings.name} phone={settings.phone} whatsapp={settings.whatsapp} />
     <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">{children}</main>
     <SiteFooter name={settings.name} description={settings.description} phone={settings.phone} whatsapp={settings.whatsapp} />
