@@ -1,5 +1,9 @@
 # Chocolate design migration
 
+### Compact mobile navigation
+
+Below 640 px keep two rows with accessible search and contact controls, four visible links and optional expanded search. Check height, keyboard dismissal, sticky offsets and desktop continuity. Only the storefront header and presentation checks change. Retain the existing search parameters and public contact conditions with no new dependencies.
+
 ### Sticky storefront header
 
 Keep both bars together in SiteHeader. Measure their combined height for anchor navigation and move the footer's return target to the storefront layout. Verify scrolling and anchor clearance at narrow and wide widths. No service, dependency, contact or authorization changes.
@@ -161,3 +165,14 @@ Use the isolated development environment with synthetic records only. Run npm ru
 Use modern-onboarding.png for the optional phone screen and add Product updates to the shared storefront header. Reuse Next Image, existing controls and the explicit /welcome route. Both skip links must reach /store, and the preference cookie must never prevent a direct return. Keep consent unchecked and collection disabled. No account, database, API or dependency changes. Check narrow and wide layouts and navigation.
 Verification for the delivery announcement — lint, typecheck and 67 tests passed. An isolated Edge render with sample phone data at 320, 390, 768 and 1440 px confirmed no horizontal overflow or contact overlap, pause/resume and reduced-motion fallback. Full storefront and physical devices were not tested.
 Sticky header checks passed — lint, typecheck and 67 tests. Isolated Edge frames at 320, 390, 768 and 1440 px kept both bars at the top, cleared anchor targets and returned to scroll position zero. At 320 px the sample header wrapped to 285 px tall.
+Isolated Edge preview — combined sticky height 133 px at 320, 375 and 390 px, with 44 px added when search opens. Focus and Escape return passed. Anchors cleared the header at all six widths through 1440 px. All 67 tests passed.
+Mobile scroll behavior — limit the change to SiteHeader below 640 px. Keep the truck pinned, hide navigation on downward scroll and restore it on upward scroll or keyboard focus. Preserve layout, anchor offsets and desktop behavior. No new dependencies, data or authorization changes.
+Scroll checks passed — lint, typecheck and 67 tests. Isolated Edge preview with standard and reduced motion at 320, 390, 640 and 1440 px verified pinned announcement, downward hide and upward reveal below 640 px, touch-through, focused search and unchanged desktop visibility.
+Product grid badge clarification — prioritize Sold out over New using existing stock rules and status colors. Verify recent products with available and unavailable variants. Presentation and fixture changes only, no catalog, security or dependency changes.
+Badge checks passed — lint, typecheck and 67 tests including storefront fixture coverage. Isolated Edge card previews at 320, 390 and 1440 px showed the correct top-left badges without clipping. Sold-out contrast measured 5.54 to 1.
+Approved welcome showcase — replace the benefits strip with three visible mobile category photos, continuous leftward scrolling, pause and reduced-motion grid, then compact footer. Use a read-only catalog query restricted to visible categories and public in-stock product media. No category navigation in the strip, no indicators, no filter, contact, schema or dependency changes. Verify both entry routes, static semantics, looping and responsive layouts.
+Welcome showcase verification — lint, type checking and 68 tests passed. Isolated Edge fixture at 320, 390, 768 and 1440 px confirmed leftward movement, aligned loop, no category links or focus targets, pause/resume and a static reduced-motion grid. Live database imagery was not checked.
+Approved simplified browsing — remove customer filters and price sorting from catalog and search submissions. Preserve category navigation, search, anchors, pagination, inventory options and owner controls. Check stale URLs and small screens. No dependencies or authorization changes.
+Seller category parity — use the public category order, retain visible names even without available product media and never substitute sample photos. Test text-only fallback, hidden category predicate and noninteractive rendering. No schema or permission change.
+Welcome category imagery — prefer in-stock covers, then seller-visible sold-out covers from the same category, then a category icon and exact name. Preserve media visibility and noninteractive layout. No schema or dependency changes.
+Revised welcome direction supersedes product covers. Use original representative artwork matched to public category names regardless of inventory. Keep private records and product media out of the welcome query. Unrecognized names retain an icon and the exact label.

@@ -171,6 +171,34 @@
     background: linear-gradient(120deg, var(--surface) 0%, var(--muted) 68%, color-mix(in srgb, var(--primary-soft) 52%, var(--surface)) 100%);
   }
 
+  @media (width < 40rem) {
+    .storefront-controls[data-hidden="true"]:not(:has(:focus-visible, input:focus)) {
+      transform: translateY(-100%);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .storefront-controls {
+        transition: transform 180ms ease-out;
+      }
+    }
+  }
+
+  .category-cycle {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (width >= 48rem) {
+    .category-cycle { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .category-cycle[aria-hidden="true"], .category-cycle > [aria-hidden="true"] {
+      display: none;
+    }
+  }
+
   .storefront-nav-link {
     @apply relative inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-muted-foreground;
   }
@@ -201,14 +229,37 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    @keyframes delivery-scroll {
+    @keyframes scroll-left {
       to { transform: translateX(-100%); }
     }
 
-    .delivery-message {
-      animation: delivery-scroll 16s linear infinite;
+    .category-window[data-moving="true"] {
+      container-type: inline-size;
     }
 
+    .category-window[data-moving="true"] .category-cycle {
+      display: flex;
+      width: max-content;
+      flex-shrink: 0;
+      padding-inline-end: 0.5rem;
+      animation: scroll-left linear infinite;
+    }
+
+    .category-window[data-moving="true"] .category-cycle > li {
+      width: calc(100cqw / 3 - 0.5rem);
+    }
+
+    @media (width >= 48rem) {
+      .category-window[data-moving="true"] .category-cycle > li {
+        width: calc(100cqw / 5 - 0.5rem);
+      }
+    }
+
+    .delivery-message {
+      animation: scroll-left 16s linear infinite;
+    }
+
+    .category-window[data-moving="true"][data-paused="true"] .category-cycle,
     [data-paused="true"] > .delivery-message {
       animation-play-state: paused;
     }

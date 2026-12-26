@@ -1,5 +1,7 @@
-import { WelcomePage } from "@/components/welcome/welcome-page";
+import { WelcomeScreen } from "@/components/welcome/welcome-screen";
 
-export const metadata = { title: "Product updates | OnlineMarket", robots: { index: false } };
+export const metadata = { title: "Phone number | OnlineMarket", robots: { index: false } };
 
-export default WelcomePage;
+export const dynamic = "force-dynamic";
+
+export default WelcomeScreen;

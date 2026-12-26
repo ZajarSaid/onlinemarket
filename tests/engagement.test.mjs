@@ -1,10 +1,12 @@
+import { POST as register } from "../src/app/api/engagement/phone/route.ts";
+import { requestPhone, readPhone } from "../src/server/guest-phone.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { guestSubmission, clientEvent, visitorFeedback } from "../src/modules/engagement/validation.ts";
+import { guestSubmission, clientEvent } from "../src/modules/engagement/validation.ts";
 import { darReportStart, reportRange } from "../src/modules/analytics/report.ts";
 import { loadLocalPhoto, removeLocalPhoto, localImageKey } from "../src/server/images/local.ts";
 import { POST as feedback } from "../src/app/api/engagement/feedback/route.ts";
@@ -36,21 +38,30 @@ test("inquiries retain phone validation and reject legacy comments", () => {
   assert.equal(guestSubmission.safeParse({ ...fixture, kind: "COMMENT", displayName: "Zed" }).success, false);
 });
 
-test("feedback accepts optional private contact without a product or a public name", async () => {
-  const data = { name: "Zed", message: "More sizes please", requestKey: key };
-  const path = "/api/engagement/feedback";
-  for (const contact of [undefined, "", "0712 345 678", "zed@example.com"]) {
-    assert.ok(visitorFeedback.safeParse({ ...data, contact }).success);
-  }
-  assert.equal(visitorFeedback.parse({ ...data, contact: "0712 345 678" }).contact, "+255712345678");
-  for (const invalid of [{ contact: "bad" }, { name: " " }, { message: " " }, { message: "x".repeat(1501) }, { productSlug: "bag" }, { state: "APPROVED" }]) {
-    assert.equal((await feedback(post(path, { ...data, ...invalid }))).status, 400);
-  }
-  assert.equal((await feedback(post(path, data, "https://invalid.example"))).status, 403);
-  const decoy = await feedback(post(path, { ...data, website: "bot" }));
-  assert.equal(decoy.status, 200);
-  assert.equal(decoy.headers.get("cache-control"), "no-store");
-  assert.doesNotMatch(await decoy.text(), /Zed|More sizes/);
+test("phone entry protects the only inquiry endpoint", async (t) => {
+  const previous = process.env.BETTER_AUTH_SECRET;
+  process.env.BETTER_AUTH_SECRET = randomUUID();
+  t.after(() => {
+    if (previous === undefined) delete process.env.BETTER_AUTH_SECRET;
+    else process.env.BETTER_AUTH_SECRET = previous;
+  });
+  assert.equal(feedback().status, 410);
+  const path = "/api/engagement/phone";
+  assert.equal((await register(post(path, { phone: "bad" }))).status, 400);
+  assert.equal((await register(post(path, fixture, "https://invalid.example"))).status, 403);
+  const response = await register(post(path, { phone: "0712 345 678" }));
+  assert.equal(response.status, 200);
+  const cookie = response.headers.get("set-cookie");
+  assert.match(cookie, /HttpOnly/i);
+  assert.doesNotMatch(cookie + await response.text(), /712345678/);
+  const request = post("/api/engagement/submissions", { ...fixture, kind: "INQUIRY" });
+  assert.equal((await submit(request.clone())).status, 403);
+  request.headers.set("cookie", cookie.split(";")[0]);
+  assert.equal(requestPhone(request), "+255712345678");
+  const token = cookie.split(";")[0].split("=")[1];
+  assert.equal(readPhone("bad" + token), null);
+  t.mock.method(Date, "now", () => new Date().getTime() + 31 * 86400000);
+  assert.equal(readPhone(token), null);
 });
 
 test("events accept supported interactions and discard extra contact and search data", () => {

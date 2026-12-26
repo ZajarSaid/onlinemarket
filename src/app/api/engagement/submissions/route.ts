@@ -1,3 +1,4 @@
+import { requestPhone } from "@/server/guest-phone";
 import { getDatabase } from "@/server/db/client";
 import { getSettings } from "@/modules/catalog/store";
 import { publicProductWhere } from "@/modules/catalog/public";
@@ -21,6 +22,8 @@ export async function POST(request: Request) {
   }
   const input = result.data;
   if (input.website) return engagementResponse(200, accepted);
+  const number = requestPhone(request);
+  if (!number) return engagementResponse(403, "Add your phone number on the welcome page first.");
   try {
     const db = getDatabase();
     const settings = await getSettings();
@@ -38,7 +41,7 @@ export async function POST(request: Request) {
           kind: input.kind,
           state: "NEW",
           privateName: input.privateName,
-          phone: input.phone,
+          phone: number,
           message: input.message,
         },
         skipDuplicates: true,

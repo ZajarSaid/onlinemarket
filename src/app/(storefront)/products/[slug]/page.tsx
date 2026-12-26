@@ -1,3 +1,4 @@
+import { hasPhone } from "@/server/guest-phone";
 import { GuestSubmission } from "@/components/storefront/guest-submission";
 import { TrackView, ProductContact } from "@/components/storefront/engagement";
 import Link from "next/link";
@@ -33,6 +34,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
     <ProductDetail key={`detail:${product.slug}:${initialVariant}`} initialVariant={initialVariant} product={product}>
       <ProductContact productSlug={product.slug} phone={settings.phone} title={product.name} url={siteUrl("/products/" + product.slug)} />
     </ProductDetail>
-    <GuestSubmission key={`inquiry:${product.slug}`} productSlug={product.slug} />
+    <GuestSubmission canPost={await hasPhone()} key={`inquiry:${product.slug}`} productSlug={product.slug} />
   </div>;
 }

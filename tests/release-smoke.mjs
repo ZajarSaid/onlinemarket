@@ -31,7 +31,7 @@ try {
     ["/api/admin/variants", "POST", 401],
     ["/api/admin/product-images", "POST", 401],
     ["/api/engagement/feedback", "GET", 405],
-    ["/api/engagement/feedback", "POST", 400],
+    ["/api/engagement/feedback", "POST", 410],
     ["/api/engagement/submissions", "POST", 400],
   ]) {
     const response = await fetch(origin + path, {

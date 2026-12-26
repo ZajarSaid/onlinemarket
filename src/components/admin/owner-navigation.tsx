@@ -9,7 +9,6 @@ const links = [
   { href: "/admin", label: "Overview", icon: "dashboard" },
   { href: "/admin/products", label: "Products", icon: "bag" },
   { href: "/admin/categories", label: "Categories", icon: "tag" },
-  { href: "/admin/comments", label: "Comments", icon: "chat" },
   { href: "/admin/inquiries", label: "Inquiries", icon: "inbox" },
   { href: "/admin/analytics", label: "Analytics", icon: "chart" },
   { href: "/admin/settings", label: "Store settings", icon: "settings" },

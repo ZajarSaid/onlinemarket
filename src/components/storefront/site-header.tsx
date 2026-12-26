@@ -10,7 +10,7 @@ const links = [
   { href: "/store", label: "Home" },
   { href: "/products", label: "Products" },
   { href: "/categories", label: "Categories" },
-  { href: "/welcome", label: "Product updates" },
+  { href: "/welcome", label: "Phone number" },
 ];
 
 function DeliveryAnnouncement() {
@@ -47,6 +47,39 @@ export function SiteHeader({ storeName, phone, whatsapp }: { storeName: string; 
   const catalog = pathname === "/store" || pathname === "/products" || /^\/categories\/[^/]+$/.test(pathname);
   const searchAction = catalog ? pathname + "#all-products" : "/products";
   const header = useRef<HTMLElement>(null);
+  const [navHidden, setNavHidden] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchToggle = useRef<HTMLButtonElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+
+  useLayoutEffect(() => {
+    const mobile = window.matchMedia("(width < 40rem)");
+    let previous = window.scrollY;
+    const onScroll = () => {
+      // Ignore rubber-band overscroll and small changes in touch direction.
+      const limit = document.documentElement.scrollHeight - window.innerHeight;
+      const current = Math.max(0, Math.min(window.scrollY, limit));
+      if (current > 0 && Math.abs(current - previous) < 6) return;
+      setNavHidden(current > (header.current?.offsetHeight ?? 0) && current > previous);
+      previous = current;
+    };
+    const reset = () => {
+      previous = window.scrollY;
+      setNavHidden(false);
+      window.removeEventListener("scroll", onScroll);
+      if (mobile.matches) window.addEventListener("scroll", onScroll, { passive: true });
+    };
+    reset();
+    mobile.addEventListener("change", reset);
+    return () => {
+      mobile.removeEventListener("change", reset);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [pathname, query]);
+
+  useLayoutEffect(() => {
+    if (searchOpen) searchInput.current?.focus();
+  }, [searchOpen]);
 
   useLayoutEffect(() => {
     const element = header.current;
@@ -65,44 +98,55 @@ export function SiteHeader({ storeName, phone, whatsapp }: { storeName: string; 
   }, []);
 
   return (
-    <header ref={header} className="sticky top-0 z-30 shrink-0 border-b border-border bg-background">
-      <div className="bg-primary-hover text-xs font-medium text-primary-foreground">
+    <header ref={header} className="pointer-events-none sticky top-0 z-30 shrink-0 overflow-clip">
+      <div className="pointer-events-auto relative z-10 bg-primary-hover text-xs font-medium text-primary-foreground">
         <div className="page-container flex flex-wrap items-center justify-between gap-x-4 py-1">
           <DeliveryAnnouncement />
           {phone && <a className="inline-flex min-h-7 items-center gap-1 hover:underline" href={"tel:" + phone}><StoreIcon name="phone" className="size-4" />{phone}</a>}
         </div>
       </div>
-      <div className="page-container flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
-        <Link href="/store" className="flex min-h-11 min-w-0 items-center gap-2 rounded-md text-lg font-bold text-primary [overflow-wrap:anywhere] sm:text-xl">
-          <StoreIcon name="bag" className="size-7 shrink-0" />
-          <span className="min-w-0">{storeName}</span>
-        </Link>
-        <nav aria-label="Storefront" className="order-last flex w-full flex-wrap justify-center lg:order-none lg:w-auto">
-          {links.map(({ href, label }) => {
-            const current = pathname === href;
-            const inSection = current || (href !== "/store" && pathname.startsWith(href + "/"));
-            return (
-              <Link key={href} href={href} aria-current={current ? "page" : inSection ? "location" : undefined}
-                data-active={inSection} className="storefront-nav-link px-2 text-xs min-[390px]:text-sm xl:px-3">
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-        <form key={pathname + query} action={searchAction} method="get" role="search" aria-label="Search the catalog" className="relative order-3 flex w-full min-w-0 items-center sm:order-none sm:w-auto sm:max-w-xs sm:flex-1">
-          {catalog && ["sort", "colour", "size"].map((name) => {
-            const value = search?.get(name);
-            return value ? <input key={name} type="hidden" name={name} value={value} /> : null;
-          })}
-          <label className="min-w-0 flex-1">
-            <span className="sr-only">Search products</span>
-            <Input defaultValue={query} name="q" type="search" maxLength={100} placeholder="Search products" className="pe-11" />
-          </label>
-          <button type="submit" aria-label="Search" className="absolute right-0 grid size-11 place-items-center rounded-lg text-primary hover:bg-muted"><StoreIcon name="search" className="size-5" /></button>
-        </form>
-        {contact && <a href={contact} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">
-          <StoreIcon name={whatsapp ? "chat" : "phone"} className="size-4" />Contact Us
-        </a>}
+      <div data-hidden={navHidden} className="storefront-controls pointer-events-auto border-b border-border bg-background">
+        <div className="page-container flex flex-wrap items-center justify-between gap-x-1 py-1 sm:gap-x-3 sm:gap-y-1 sm:py-2">
+          <Link href="/store" className="flex min-h-11 min-w-0 items-center gap-1 rounded-md font-bold text-primary max-sm:flex-1 sm:gap-2 sm:text-xl">
+            <StoreIcon name="bag" className="size-5 shrink-0 sm:size-7" />
+            <span className="min-w-0 max-sm:truncate sm:[overflow-wrap:anywhere]">{storeName}</span>
+          </Link>
+          <nav aria-label="Storefront" className="order-last flex w-full flex-wrap justify-between sm:justify-center lg:order-none lg:w-auto">
+            {links.map(({ href, label }) => {
+              const current = pathname === href;
+              const inSection = current || (href !== "/store" && pathname.startsWith(href + "/"));
+              return (
+                <Link key={href} href={href} aria-current={current ? "page" : inSection ? "location" : undefined}
+                  data-active={inSection} className="storefront-nav-link px-1 text-xs min-[390px]:px-2 min-[390px]:text-sm xl:px-3">
+                  {href === "/welcome" ? <><span className="sm:hidden">Phone</span><span className="hidden sm:inline">{label}</span></> : label}
+                </Link>
+              );
+            })}
+          </nav>
+          <button type="button" ref={searchToggle} aria-label="Toggle product search" aria-expanded={searchOpen}
+            aria-controls="storefront-search" onClick={() => setSearchOpen(!searchOpen)}
+            className="grid size-11 place-items-center rounded-lg text-primary sm:hidden">
+            <StoreIcon name="search" className="size-5" />
+          </button>
+          <form id="storefront-search" key={pathname + query} action={searchAction} method="get" role="search" aria-label="Search the catalog"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && searchToggle.current?.offsetWidth) {
+                event.preventDefault();
+                setSearchOpen(false);
+                searchToggle.current.focus();
+              }
+            }}
+            className={`relative order-3 w-full min-w-0 items-center sm:order-none sm:flex sm:w-auto sm:max-w-xs sm:flex-1 ${searchOpen ? "flex" : "hidden"}`}>
+            <label className="min-w-0 flex-1">
+              <span className="sr-only">Search products</span>
+              <Input ref={searchInput} defaultValue={query} name="q" type="search" maxLength={100} placeholder="Search products" className="pe-11" />
+            </label>
+            <button type="submit" aria-label="Search" className="absolute right-0 grid size-11 place-items-center rounded-lg text-primary hover:bg-muted"><StoreIcon name="search" className="size-5" /></button>
+          </form>
+          {contact && <a href={contact} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">
+            <StoreIcon name={whatsapp ? "chat" : "phone"} className="size-5 sm:size-4" /><span className="max-sm:sr-only">Contact Us</span>
+          </a>}
+        </div>
       </div>
     </header>
   );

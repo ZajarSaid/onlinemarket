@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isAvailable, matchesOptions, priceRange, variantIsAvailable } from "../src/modules/catalog/rules.ts";
+import { isAvailable, latestAvailableProducts, matchesOptions, priceRange, variantIsAvailable } from "../src/modules/catalog/rules.ts";
 import { browseParams, publicProductWhere } from "../src/modules/catalog/public.ts";
 import { categoryFields, productFields, productSlug, slugField, variantFields } from "../src/modules/catalog/validation.ts";
 import { getOwnerSession } from "../src/server/auth/owner.ts";
@@ -81,7 +81,7 @@ test("product slugs normalize names and fit the URL limit with duplicate suffixe
 
 test("catalog query input is bounded and unsupported values are ignored", () => {
   assert.deepEqual(browseParams({ q: ["a", "b"], category: " bags ", colour: " GREEN ", min: "-1", max: "101.50", page: "0", stock: "all", sort: "price-low" }), {
-    q: "", colour: "green", size: "", sort: "price-low", page: 1,
+    q: "", page: 1,
   });
 });
 
@@ -117,4 +117,12 @@ test("variant edits require a matching product and a retained or new image", asy
   await assert.rejects(checkVariant(tx, "product", "legacy", false), /photo/);
   assert.equal(await checkVariant(tx, "product", "id", false), "existing");
   assert.equal(await checkVariant(tx, "product", "legacy", true), undefined);
+});
+
+test("latest products skip unavailable rows before limiting without changing the full catalog", () => {
+  const sold = { ...item, availability: "SOLD_OUT" };
+  const available = Array.from({ length: 5 }, (_, id) => ({ ...item, id }));
+  const products = [...Array(16).fill(sold), { ...item, variants: [options[1]] }, ...available];
+  assert.deepEqual(latestAvailableProducts(products), available.slice(0, 4));
+  assert.equal(products.length, 22);
 });

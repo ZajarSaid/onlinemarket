@@ -8,8 +8,8 @@ export default function PrivacyPage() {
     <div className="surface-card mx-auto max-w-3xl space-y-5 p-5 sm:p-8">
       <h1 className="font-display text-display font-bold">How we use your information</h1>
       <div><ButtonLink variant="outline"><Link href="/products">Back to products</Link></ButtonLink></div>
-      <p>Product inquiries include your name, phone number and question. The store owner can use your number to follow up.</p>
-      <p>Feedback includes your name and message. You can optionally include a phone number or email if you would like a response. Only the store owner can read submissions in the admin workspace.</p>
+      <p>Browse without a phone number. To send a private inquiry, add your number first. An encrypted cookie remembers it for 30 days on this browser. Clear site data to remove it, or replace it on the welcome page.</p>
+      <p>When you send a message, the store owner receives your name, number and message to follow up. Your number is never public and adding it does not subscribe you to marketing.</p>
       <p>We no longer display visitor comments or replies on product pages. Previously published comments are now private.</p>
       <p>The store records aggregate interactions such as page views, searches, and contact button clicks. Analytics do not store your phone number, search text, or a persistent visitor identifier. Short-lived rate limits help reduce abuse.</p>
       <p>The application schedules deletion of submissions and interaction records after 90 days. Ask the store owner if you would like a submission removed sooner.</p>

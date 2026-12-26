@@ -26,7 +26,7 @@ export function darReportStart(days: number, now = new Date()) {
 export async function engagementReport(days: number) {
   const from = darReportStart(days);
   const db = getDatabase();
-  const [totals, daily, topProducts, feedback] = await Promise.all([
+  const [totals, daily, topProducts] = await Promise.all([
     db.interactionEvent.groupBy({ by: ["type"], where: { occurredAt: { gte: from } }, _count: { _all: true } }),
     db.$queryRaw<{ date: string; count: number }[]>`
       SELECT to_char("occurredAt" AT TIME ZONE 'Africa/Dar_es_Salaam', 'YYYY-MM-DD') AS date, count(*)::int AS count
@@ -39,7 +39,6 @@ export async function engagementReport(days: number) {
       WHERE e."occurredAt" >= ${from}
       GROUP BY p.id, p.name ORDER BY count DESC, p.name, p.id LIMIT 10
     `,
-    db.visitorFeedback.count({ where: { createdAt: { gte: from }, legacySubmissionId: null } }),
   ]);
-  return { feedback, totals: new Map(totals.map((entry) => [entry.type, entry._count._all])), daily, topProducts };
+  return { totals: new Map(totals.map((entry) => [entry.type, entry._count._all])), daily, topProducts };
 }

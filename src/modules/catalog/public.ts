@@ -4,8 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { getDatabase } from "@/server/db/client";
 import { photoUrl } from "@/server/images/cloudinary";
 import { getSettings, imageOrder } from "./store";
-import { isAvailable, matchesOptions, priceRange, variantIsAvailable } from "./rules";
-import { filterKey } from "./validation";
+import { isAvailable, latestAvailableProducts, variantIsAvailable } from "./rules";
 
 export const publicSettings = cache(getSettings);
 const pageSize = 16;
@@ -84,13 +83,9 @@ function stringParam(raw: QueryParams, key: string, limit: number) {
 }
 
 export function browseParams(raw: QueryParams) {
-  const sort = stringParam(raw, "sort", 12);
   const page = Number(stringParam(raw, "page", 8));
   return {
     q: stringParam(raw, "q", 100),
-    colour: filterKey(stringParam(raw, "colour", 50)),
-    size: filterKey(stringParam(raw, "size", 30)),
-    sort: sort === "price-low" || sort === "price-high" ? sort : "",
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
   };
 }
@@ -115,24 +110,12 @@ export async function browseCatalog(params: BrowseParams, categorySlug?: string)
     select: { ...publicSelection, images: { orderBy: imageOrder, select: mediaSelect, take: 1 } },
   });
   const products = rows.map(projectProduct);
-  const colours = new Map<string, string>();
-  const sizes = new Map<string, string>();
-  for (const product of products) {
-    for (const variant of product.variants) {
-      colours.set(variant.colourKey, variant.colourLabel);
-      if (variant.sizeLabel) sizes.set(variant.sizeKey, variant.sizeLabel);
-    }
-  }
-
-  const matching = products.filter((product) => matchesOptions(product, params.colour, params.size, ""));
-  if (params.sort) {
-    const direction = params.sort === "price-low" ? 1 : -1;
-    matching.sort((a, b) => direction * (priceRange(a).min - priceRange(b).min));
-  }
-  const pages = Math.max(1, Math.ceil(matching.length / pageSize));
+  const pages = Math.max(1, Math.ceil(products.length / pageSize));
   const page = Math.min(params.page, pages);
-  const visible = matching.slice((page - 1) * pageSize, page * pageSize);
-  const options = visible.flatMap((product) => product.variants.filter((item) => variantIsAvailable(product, item)));
+  const latestAvailable = !categorySlug && !params.q && params.page === 1
+    ? latestAvailableProducts(products) : [];
+  const visible = products.slice((page - 1) * pageSize, page * pageSize);
+  const options = [...new Set([...visible, ...latestAvailable])].flatMap((product) => product.variants.filter((item) => variantIsAvailable(product, item)));
   if (options.length) {
     const images = await getDatabase().variantImage.findMany({
       where: { variantId: { in: options.map((item) => item.id) } },
@@ -144,14 +127,18 @@ export async function browseCatalog(params: BrowseParams, categorySlug?: string)
       if (image) option.image = variantPhoto(image, option.name ?? option.colourLabel);
     }
   }
-  return { products: visible, total: matching.length, pages, page, colours, sizes };
+  return { latestAvailable, products: visible, total: products.length, pages, page };
 }
+
+const publicCategoryList = {
+  where: { isVisible: true },
+  orderBy: [{ sortOrder: "asc" }, { name: "asc" }, { id: "asc" }],
+} satisfies Prisma.CategoryFindManyArgs;
 
 export const listPublicCategories = cache(async () => {
   return getDatabase().category.findMany({
-    where: { isVisible: true },
+    ...publicCategoryList,
     select: { name: true, slug: true, description: true },
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }, { id: "asc" }],
   });
 });
 

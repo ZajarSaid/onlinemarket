@@ -23,7 +23,11 @@ function ProductCard({ product }: { product: PublicProduct }) {
   const href = "/products/" + product.slug + (selected ? "?variant=" + encodeURIComponent(selected.id) : "");
   return <li className="surface-card group relative flex min-w-0 flex-col hover:bg-raised motion-safe:transition-colors">
     <div className="relative aspect-[5/4] overflow-hidden rounded-t-xl bg-muted">
-      {product.isNew && <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">New</span>}
+      {!available ? (
+        <span aria-hidden="true" className="stock-badge pointer-events-none absolute left-2 top-2 z-10" data-sold-out="true">Sold out</span>
+      ) : product.isNew && (
+        <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">New</span>
+      )}
       {/* Cloudinary provides responsive sizes with format and quality negotiation. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {photo ? <img src={photo.small} srcSet={photo.small + " 440w, " + photo.medium + " 760w"}

@@ -18,6 +18,11 @@ export function isAvailable(product: { availability: Stock; variants: { availabi
     (!product.variants.length || product.variants.some((variant) => variantIsAvailable(product, variant)));
 }
 
+// The browse query is already ordered by publication date, newest first.
+export function latestAvailableProducts<T extends Parameters<typeof isAvailable>[0]>(products: T[]) {
+  return products.filter(isAvailable).slice(0, 4);
+}
+
 export function priceRange(product: CatalogItem) {
   const options = product.variants.filter((variant) => variantIsAvailable(product, variant));
   const prices = (options.length ? options : product.variants)

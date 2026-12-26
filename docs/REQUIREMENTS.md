@@ -39,3 +39,6 @@ MVP exclusions include customer accounts, carts, checkout, online payments, orde
 | Before production | Deployment details | Confirm a commercial Vercel plan, region placement, AlwaysData plan, database connection budget, TLS reachability and backup recovery window, separate preview data, quotas and a scheduled-job budget. |
 
 Assume a modest catalog and interaction volume. Confirm launch traffic and image volumes before fixing provider limits.
+Approved storefront change — browsing stays public. Require welcome phone entry before writing a private product inquiry. No customer accounts, phone ownership verification or marketing enrollment. Only available products qualify for Latest Products. Full catalog retains the owner visibility setting.
+Inquiries are the sole written channel. Retire general feedback and preserve old messages in the owner inbox.
+Approved browsing update supersedes previous customer filter requirements. Store, product list and category pages use newest-first browsing with search and pagination. Ignore legacy size, colour and sort query values. Keep product variant selection.

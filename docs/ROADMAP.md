@@ -92,3 +92,8 @@ Local verification results and remaining live checks are recorded in [release ch
 
 ### Storefront variant previews
 Show available variants alongside the cover in catalog and detail cards, preserve selected prices and product navigation, and fetch only public media for the current page. Keep owner writes and stock rules unchanged.
+Storefront follow-up — available-only Latest Products, optional phone entry for browsing, one gated product inquiry flow and one owner inbox with earlier messages. Lint, type checks and 68 tests passed. Isolated Edge layouts at 320, 390 and 1440 px passed. No live database write, SMS verification or authenticated browser inbox check.
+Welcome now includes the display-only category showcase and compact footer on both entry routes. Empty or unavailable media is omitted. Catalog filters unchanged.
+Customer filter panel retired. Lint, type checks and 68 tests passed. Isolated Edge previews with sample products at 320, 390 and 1440 px confirmed filter-free views, search pagination links and the All Products anchor without overflow. Live catalog browsing was not checked.
+Welcome category parity — all visible seller categories use the same ordering as catalog navigation. Missing media yields an exact-name card. Lint, type checking and 68 tests passed. Edge fixture verified fallback and scrolling at four widths. Live records not checked.
+Welcome carousel uses the public category list and illustrative photos for nine common clothing and accessory groups independent of stock, with an icon fallback. Tests passed for name mapping and empty categories. Edge fixture at four widths verified layout, pause, and scrolling. Live category names not checked.

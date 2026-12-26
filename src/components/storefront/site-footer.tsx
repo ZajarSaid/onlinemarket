@@ -28,9 +28,8 @@ export function SiteFooter({ name, description, phone, whatsapp }: SiteFooterPro
             <h2 className="text-sm font-semibold tracking-wide">Explore</h2>
             <ul className="mt-2">
               <li><Link href="/store" className={footerLink}>Home</Link></li>
-              <li><Link href="/welcome" className={footerLink}>Product updates</Link></li>
+              <li><Link href="/welcome" className={footerLink}>Phone number</Link></li>
               <li><Link href="/products" className={footerLink}>Products</Link></li>
-              <li><Link href="/store#feedback" className={footerLink}>Give feedback</Link></li>
               <li><Link href="/categories" className={footerLink}>Categories</Link></li>
             </ul>
           </nav>

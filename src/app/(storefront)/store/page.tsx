@@ -1,4 +1,3 @@
-import { FeedbackSection } from "@/components/storefront/feedback-section";
 import Image from "next/image";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
@@ -28,6 +27,5 @@ export default async function StorefrontPage({ searchParams }: { searchParams: P
       </div>
     </section>
     <CatalogBrowse params={browseParams(query)} path="/store" showLatestArrivals />
-    <FeedbackSection />
   </div>;
 }
