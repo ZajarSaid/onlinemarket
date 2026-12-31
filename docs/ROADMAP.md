@@ -97,3 +97,7 @@ Welcome now includes the display-only category showcase and compact footer on bo
 Customer filter panel retired. Lint, type checks and 68 tests passed. Isolated Edge previews with sample products at 320, 390 and 1440 px confirmed filter-free views, search pagination links and the All Products anchor without overflow. Live catalog browsing was not checked.
 Welcome category parity — all visible seller categories use the same ordering as catalog navigation. Missing media yields an exact-name card. Lint, type checking and 68 tests passed. Edge fixture verified fallback and scrolling at four widths. Live records not checked.
 Welcome carousel uses the public category list and illustrative photos for nine common clothing and accessory groups independent of stock, with an icon fallback. Tests passed for name mapping and empty categories. Edge fixture at four widths verified layout, pause, and scrolling. Live category names not checked.
+
+## Customer notifications
+
+Owner notifications have a development preview and draft workflow. Development migration and signed-in draft testing passed. Controlled provider validation remains pending. See [notification setup and limitations](notifications.md).

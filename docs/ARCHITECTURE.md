@@ -110,3 +110,7 @@ This replaces earlier public comment workflows. Storefront navigation and footer
 
 The inquiry endpoint accepts INQUIRY only. Restrict inbox queries, updates and deletes by kind. The public product page no longer fetches replies or comments. Retire old deployments and purge cached product pages at release, including any external CDN. Previously delivered copies cannot be recalled.
 Scope and acceptance — filter before pagination, gate the inquiry form and its POST route using a server-protected browser cookie, reuse validation and same-origin protections, never expose contact data in HTML, logs or URLs. Verify skipped browsing, missing and invalid cookies, submission contacts and responsive layouts. No new dependencies or schema changes.
+
+## Customer notifications
+
+Owner actions use the notifications module. Authenticated QStash jobs dispatch through Twilio. Signed callbacks reconcile status. See [notification setup and limitations](notifications.md).

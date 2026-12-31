@@ -338,3 +338,63 @@ model RateLimitWindow {
   @@id([scope, subjectHash, windowStart])
   @@index([expiresAt])
 }
+
+model Subscriber {
+  id             String     @id @default(uuid())
+  phone          String     @unique
+  consentAt      DateTime   @default(now()) @db.Timestamptz(3)
+  consentVersion String     @default("welcome-sms-wa-v1")
+  stoppedAt      DateTime?  @db.Timestamptz(3)
+  stopKey        String     @unique @default(uuid())
+  deliveries     Delivery[]
+}
+
+enum CampaignStatus {
+  DRAFT
+  PROCESSING
+  DELIVERED
+  PARTIALLY_DELIVERED
+  FAILED
+}
+
+model Campaign {
+  id         String         @id
+  revision   Int            @default(1)
+  name       String
+  channel    String
+  audience   String
+  selected   String[]
+  message    String
+  image      String?
+  status     CampaignStatus @default(DRAFT)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  deliveries Delivery[]
+}
+
+enum DeliveryState {
+  QUEUED
+  SENDING
+  ACCEPTED
+  SENT
+  DELIVERED
+  FAILED
+  SUPPRESSED
+  UNKNOWN
+}
+
+model Delivery {
+  id           String        @id @default(uuid())
+  campaignId   String
+  campaign     Campaign      @relation(fields: [campaignId], references: [id])
+  subscriberId String
+  subscriber   Subscriber    @relation(fields: [subscriberId], references: [id])
+  attempt      Int           @default(1)
+  state        DeliveryState @default(QUEUED)
+  providerId   String?       @unique
+  reason       String?
+  deliveredAt  DateTime?     @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@unique([campaignId, subscriberId, attempt])
+  @@index([campaignId, state])
+}

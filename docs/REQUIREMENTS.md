@@ -42,3 +42,7 @@ Assume a modest catalog and interaction volume. Confirm launch traffic and image
 Approved storefront change — browsing stays public. Require welcome phone entry before writing a private product inquiry. No customer accounts, phone ownership verification or marketing enrollment. Only available products qualify for Latest Products. Full catalog retains the owner visibility setting.
 Inquiries are the sole written channel. Retire general feedback and preserve old messages in the owner inbox.
 Approved browsing update supersedes previous customer filter requirements. Store, product list and category pages use newest-first browsing with search and pagination. Ignore legacy size, colour and sort query values. Keep product variant selection.
+
+## Customer notifications
+
+Promotions require explicit optional consent on the welcome screen. Skipping, saving a number and making inquiries alone grant no consent. See [notification setup and limitations](notifications.md).

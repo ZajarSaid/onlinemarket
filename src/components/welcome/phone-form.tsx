@@ -10,12 +10,14 @@ export function PhoneForm() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const phone = new FormData(event.currentTarget).get("phone");
+    const form = new FormData(event.currentTarget);
+    const phone = form.get("phone");
+    const consent = form.has("consent");
     setPending(true);
     setError("");
     try {
       const response = await fetch("/api/engagement/phone", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, consent }),
       });
       if (!response.ok) {
         setError((await response.json()).message);
@@ -37,7 +39,11 @@ export function PhoneForm() {
     <label htmlFor="welcome-phone" className="text-sm font-semibold">Phone number</label>
     <Input id="welcome-phone" name="phone" type="tel" autoComplete="tel" required maxLength={25}
       aria-describedby="phone-note" placeholder="0712 345 678" />
-    <p id="phone-note" className="text-sm text-muted-foreground">This browser remembers your number for 30 days. The owner receives it when you send a message. No promotional sign-up.</p>
+    <p id="phone-note" className="text-sm text-muted-foreground">This browser remembers your number for 30 days. The owner receives it when you send an inquiry or subscribe.</p>
+    <label className="flex min-h-11 items-start gap-3 text-sm">
+      <input className="size-5 shrink-0 accent-primary" type="checkbox" name="consent" />
+      Send me OnlineMarket offers by SMS and WhatsApp (optional, Tanzania only). I can unsubscribe in any message.
+    </label>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save number and continue"}</Button>
   </form>;

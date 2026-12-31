@@ -42,3 +42,7 @@ Apply 20261219000000_private_feedback after the variant migration. Back up first
 Verify feedback copy counts, timestamps and private fields against the source. Check zero approved records and unchanged inquiry links and reply counts before resuming traffic. In a failure keep public discussion disabled and restore from the verified backup only with an approved recovery plan. Never re-enable the old public comment code against a restored database. Confirmed feedback deletion removes both copies and any reply in one transaction. The existing 90-day cleanup applies to both tables from original creation time.
 
 Private product inquiries use the existing customer submission record and the number from a 30-day encrypted browser cookie. No guest account or marketing table. Older visitor feedback remains owner-only under Earlier messages and follows existing retention.
+
+## Customer notifications
+
+Subscriber stores unique normalized phones, consent and suppression. Campaign holds a revision and audience. Delivery is unique per campaign, subscriber and attempt. See [notification setup and limitations](notifications.md).

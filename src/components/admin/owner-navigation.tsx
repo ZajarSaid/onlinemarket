@@ -10,6 +10,7 @@ const links = [
   { href: "/admin/products", label: "Products", icon: "bag" },
   { href: "/admin/categories", label: "Categories", icon: "tag" },
   { href: "/admin/inquiries", label: "Inquiries", icon: "inbox" },
+  { href: "/admin/notifications", label: "Notifications", icon: "bell" },
   { href: "/admin/analytics", label: "Analytics", icon: "chart" },
   { href: "/admin/settings", label: "Store settings", icon: "settings" },
 ] as const;
